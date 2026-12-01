@@ -191,8 +191,10 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
           });
         }
       }
+      this.cdr.markForCheck();
     });
   }
+
   openFeatureDialog() {
     const feature = {'name': this.property.name, 'siteRange': this.property.value.nonNumericValue};
     const dialogRef = this.dialog.open(SubunitSelectorDialogComponent, {
