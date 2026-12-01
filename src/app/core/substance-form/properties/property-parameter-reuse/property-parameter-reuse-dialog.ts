@@ -24,7 +24,6 @@ export class PropertyParameterReuseDialog implements OnInit, OnDestroy {
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: SubstanceDetail,
-    private substanceFormService: SubstanceFormService,
     public dialogRef: MatDialogRef<PropertyParameterReuseDialog>
   ) { 
     this.substance = data;

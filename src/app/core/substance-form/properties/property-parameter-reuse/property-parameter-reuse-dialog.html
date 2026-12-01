@@ -1,7 +1,4 @@
 <div><h3 class="table-title">Please select one parameter to reuse:</h3></div>
-<div *ngIf="true">
-  IF TEST TRUE
-</div>
 
 <table class="parameter-table" >
   <thead>
@@ -14,167 +11,131 @@
     </tr>
   </thead>
    <tbody>
-<tr class="form-row parameters" *ngFor="let parameter of parametersForReuse; index as index">
+    @for(parameter of parametersForReuse; track parameter.uuid; let index=$index) {
+<tr class="form-row parameters" >
+  <!--*ngFor="let parameter of parametersForReuse; index as index"-->
 <td class="parameter-dataCell">Parameter {{ index+1}}</td>
 <td class="parameter-dataCell">{{ parameter.name }}</td>
 <td class="parameter-dataCell">{{ parameter.type }}</td>
 <td class="parameter-dataCell">
-  <span *ngIf="parameter.value != null">
+  @if(parameter.value != null) {
+   <span>
               <span>
                 &nbsp;
                 {{ parameter.value.type }}
               </span>
-              <span
-                *ngIf="
-                  parameter.value.average != null &&
-                  parameter.value.average != ''
-                "
-              >
+
+              @if(parameter.value.average != null && parameter.value.average != '') {
+              <span>
                 &nbsp;- &nbsp;
                 {{ parameter.value.average }}
                 &nbsp;
                 {{ parameter.value.units }}
               </span>
-              <span
-                *ngIf="
-                  (parameter.value.low != null && parameter.value.low != '') ||
-                  (parameter.value.high != null && parameter.value.high != '')
-                "
-              >
-                <span
-                  *ngIf="
-                    parameter.value.average == null ||
-                    parameter.value.average == ''
-                  "
-                >
+              }
+
+              @if((parameter.value.low != null && parameter.value.low != '') 
+                || (parameter.value.high != null && parameter.value.high != '')) {
+              <span>
+                @if( parameter.value.average == null || parameter.value.average == '') {
+                <span>
                   &nbsp; -
                 </span>
+                }
                 &nbsp; [
-                <span
-                  *ngIf="
-                    parameter.value.high == null || parameter.value.high == ''
-                  "
-                >
+                @if(parameter.value.high == null || parameter.value.high == '') {
+                <span>
                   >
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.low == null || parameter.value.low == ''
-                  "
-                >
+                }
+                @if(parameter.value.low == null || parameter.value.low == '') {
+                <span>
                   <
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.low != null && parameter.value.low != ''
-                  "
-                >
+                }
+                @if(parameter.value.low != null && parameter.value.low != '') {
+                <span>
                   {{ parameter.value.low }}
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.low != null &&
-                    parameter.value.low != '' &&
-                    parameter.value.high != null &&
-                    parameter.value.high != ''
-                  "
-                >
+                }
+                @if(parameter.value.low != null && parameter.value.low != '' &&
+                    parameter.value.high != null &&  parameter.value.high != '') {
+                <span>
                   &nbsp;to&nbsp;
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.high != null && parameter.value.high != ''
-                  "
-                >
+                }
+                @if(parameter.value.high != null && parameter.value.high != '') {
+                <span>
                   {{ parameter.value.high }}
                 </span>
+                }
                 ]
-                <span
-                  *ngIf="
-                    parameter.value.average == null ||
-                    parameter.value.average == ''
-                  "
-                >
+                @if( parameter.value.average == null || parameter.value.average == '') {
+                <span>
                   &nbsp;
                   {{ parameter.value.units }}
                   &nbsp; (average)
                 </span>
+                }
               </span>
-              <span
-                *ngIf="
-                  parameter.value.average != null &&
-                  parameter.value.average != ''
-                "
-              >
+              }
+              @if(parameter.value.average != null && parameter.value.average != '') {
+              <span>
                 &nbsp; (average)
               </span>
-              <span
-                *ngIf="
-                  (parameter.value.lowLimit != null &&
-                    parameter.value.lowLimit != '') ||
-                  (parameter.value.highLimit != null &&
-                    parameter.value.highLimit != '')
-                "
-              >
+              }
+              @if((parameter.value.lowLimit != null && parameter.value.lowLimit != '') ||
+                 (parameter.value.highLimit != null && parameter.value.highLimit != '')) {
+              <span>
                 &nbsp;- &nbsp; [
-                <span
-                  *ngIf="
-                    parameter.value.highLimit == null ||
-                    parameter.value.highLimit == ''
-                  "
-                >
+                @if( parameter.value.highLimit == null || parameter.value.highLimit == '') {
+                <span>
                   >
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.lowLimit == null ||
-                    parameter.value.lowLimit == ''
-                  "
-                >
+                }
+                @if( parameter.value.lowLimit == null || parameter.value.lowLimit == '') {
+                <span>
                   <
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.lowLimit != null &&
-                    parameter.value.lowLimit != ''
-                  "
-                >
+                }
+                @if( parameter.value.lowLimit != null && parameter.value.lowLimit != '') {
+                <span>
                   {{ parameter.value.lowLimit }}
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.lowLimit != null &&
-                    parameter.value.lowLimit != '' &&
-                    parameter.value.highLimit != null &&
-                    parameter.value.highLimit != ''
-                  "
-                >
+                }
+                @if( parameter.value.lowLimit != null && parameter.value.lowLimit != '' &&
+                    parameter.value.highLimit != null &&  parameter.value.highLimit != '') {
+                <span>
                   &nbsp;to&nbsp;
                 </span>
-                <span
-                  *ngIf="
-                    parameter.value.highLimit != null &&
-                    parameter.value.highLimit != ''
-                  "
-                >
+                }
+                @if( parameter.value.highLimit != null &&  parameter.value.highLimit != '')  {
+                <span>
                   {{ parameter.value.highLimit }}
                 </span>
+                }
                 ] &nbsp;(limits)
               </span>
-              <span *ngIf="parameter.value.nonNumericValue">
+              }
+              @if( parameter.value.nonNumericValue) {
+              <span>
                 &nbsp;-&nbsp;
                 {{ parameter.value.nonNumericValue }}
               </span>
-            </span>
-</td>
-<td class="parameter-dataCell">
-<button mat-icon-button matTooltip="Use this parameter"
-    (click)="useThisParameter(parameter, index)"> <span class="selection-text">Use {{ index+1 }} </span>
-  </button>
-</td>
-</tr>
+              }
+    </span>
+   }
+  </td>
+  <td class="parameter-dataCell">
+  <button mat-icon-button matTooltip="Use this parameter"
+      (click)="useThisParameter(parameter, index)"> <span class="selection-text">Use {{ index+1 }} </span>
+    </button>
+  </td>
+  </tr>
+  }
+  <tr><td colspan="2"></td><td class="centeredButton"><button mat-button (click)="cancel()">Cancel</button></td></tr>
 </tbody>
 </table>
 
 
-<button mat-button (click)="cancel()">Cancel</button>
+
