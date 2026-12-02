@@ -64,6 +64,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SubstanceImageModule } from '@gsrs-core/substance/substance-image.module';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { ScrollToTriggerDirective } from '@gsrs-core/scroll-to/scroll-to-trigger.directive';
+import { ScrollToTargetDirective } from '@gsrs-core/scroll-to/scroll-to-target.directive';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
     selector: 'app-substance-form',
@@ -81,7 +87,11 @@ import { SubstanceImageModule } from '@gsrs-core/substance/substance-image.modul
       MatSelectModule,
       MatOptionModule,
       MatTooltipModule,
-      SubstanceImageModule
+      SubstanceImageModule,
+      MatSidenavModule,
+      MatListModule,
+      ScrollToTriggerDirective,
+      ScrollToTargetDirective
     ]
 })
 export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
@@ -150,6 +160,9 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
   previousState: number;
   useApprovalAPI = false;
   featuresOnly = false;
+  sideNavOpened = true;
+  hasBackdrop = false;
+  private isNarrowScreen = false;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -166,7 +179,8 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
     private authService: AuthService,
     private titleService: Title,
     private utilsService: UtilsService,
-    private location: Location
+    private location: Location,
+    private breakpointObserver: BreakpointObserver
   ) {
     this.substanceService.showImagePopup.subscribe(data => {
       this.hidePopup = data;
@@ -195,6 +209,32 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
 
   get userCanChangeDefinitionVisibility(): boolean {
     return this.authService.hasPrivilege('Change Definition Visibility');
+  }
+
+  get showSectionNav(): boolean {
+    return !this.featuresOnly;
+  }
+
+  // Sections without a label yet (still loading) or hidden by their component are left out of the nav.
+  get navSections(): Array<SubstanceFormSection> {
+    return this.formSections.filter(section => !section.isHidden && section.menuLabel);
+  }
+
+  // appScrollToTrigger does the initial scroll; a collapsed panel needs a second scroll once it has grown.
+  handleSidenavClick(section: SubstanceFormSection): void {
+    const panel = section.matExpansionPanel;
+    if (panel && !panel.expanded) {
+      panel.afterExpand.pipe(take(1)).subscribe(() => {
+        const element = document.getElementById(section.dynamicComponentName);
+        if (element) {
+          element.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+      });
+      panel.open();
+    }
+    if (this.isNarrowScreen) {
+      this.sideNavOpened = false;
+    }
   }
 
   // Angular 19 FIX: trackBy function for *ngFor stability
@@ -348,6 +388,16 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
     if(this.activatedRoute.snapshot.routeConfig.path === 'structure-features') {
       this.featuresOnly = true;
     }
+    // Same 1100px breakpoint as substance-details: sidenav docked on desktop, overlay on narrow screens.
+    const breakpointSubscription = this.breakpointObserver
+      .observe(['(max-width: 1099px)'])
+      .pipe(distinctUntilChanged((prev, curr) => prev.matches === curr.matches))
+      .subscribe(result => {
+        this.isNarrowScreen = result.matches;
+        this.sideNavOpened = !result.matches;
+        this.hasBackdrop = result.matches;
+      });
+    this.subscriptions.push(breakpointSubscription);
     this.loadingService.setLoading(true);
     if (this.configService.configData && this.configService.configData.approvalType) {
       this.approvalType = this.configService.configData.approvalType;
