@@ -61,7 +61,6 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
       this.hasParameters = ( substance.properties != null) && substance.properties.some(pr=>{
         return pr.parameters && pr.parameters.length >0
       });
-      console.log(`hasParameters is ${this.hasParameters} based on substance ${substance.uuid}`);
     });
     this.subscriptions.push(substanceSubscription);
 }
@@ -119,7 +118,7 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
       };
       this.property.referencedSubstance = referencedSubstance;
     } else {
-      this.property.referencedSubstance = null;
+      this.property.referencedSubstance = {};
     }
 
   }
@@ -140,7 +139,7 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
     this.overlayContainer.style.zIndex = '1002';
 
     dialogRef.afterClosed().subscribe(newParameter => {
-      this.overlayContainer.style.zIndex = null;
+      this.overlayContainer.style.zIndex = '';
       if (newParameter != null) {
         if (this.property.parameters == null) {
           this.property.parameters = [];
@@ -168,20 +167,18 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
 
     let isNew: boolean = true;
     dialogRef.afterClosed().subscribe(newParameter => {
-      this.overlayContainer.style.zIndex = null;
+      this.overlayContainer.style.zIndex = '';
       if (newParameter != null) {
         if (this.property.parameters == null) {
           this.property.parameters = [];
         }
 
         const serializedParameter = JSON.stringify(newParameter);
-        console.log(`serializedParamter: ${serializedParameter}`);
 
         const readyParameter = JSON.parse(serializedParameter);
         readyParameter.uuid = this.utilsService.newUUID();
         if( readyParameter.value ) {
           readyParameter.value.uuid = this.utilsService.newUUID();
-          console.log(`reassigned amount UUID as ${readyParameter.value.uuid}`);
         }
         if (isNew) {
           this.property.parameters.unshift(readyParameter);
@@ -205,9 +202,12 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
     this.overlayContainer.style.zIndex = '1002';
 
     const dialogSubscription = dialogRef.afterClosed().subscribe(features => {
-      this.overlayContainer.style.zIndex = null;
+      this.overlayContainer.style.zIndex = '';
       this.property.name = features.name || '';
-      this.property.value.nonNumericValue = features.siteRange;
+      if(!this.property.value) {
+        this.property.value = {};
+      }
+      this.property.value.nonNumericValue = features.siteRange == null ? '' : features.siteRange;
       this._nonNumeric = features.siteRange;
       this.cdr.markForCheck();
     });
@@ -216,10 +216,12 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
   validateRange() {
     try {
       this.substanceFormService.stringToSites(this._nonNumeric);
-      this.property.value.nonNumericValue = this._nonNumeric;
+      if( this.property.value) {
+       this.property.value.nonNumericValue = this._nonNumeric;
+      }
     } catch (error) {
       alert('invalid shorthand for a site. Must be of form "{subunit}_{residue}" with multiple ranges seperated by a comma. Changes will be reverted');
-      this._nonNumeric = this.property.value.nonNumericValue;
+      this._nonNumeric = this.property.value?.nonNumericValue ?? '';
     }
   }
 
@@ -231,7 +233,6 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    console.log('in ngOnDestroy');
     this.subscriptions.forEach(subscription => {
       subscription.unsubscribe();
     });
