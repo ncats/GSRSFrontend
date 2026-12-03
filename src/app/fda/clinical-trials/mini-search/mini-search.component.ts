@@ -6,7 +6,7 @@ import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { SubstanceSuggestionsGroup } from '@gsrs-core/utils';
 import { UtilsService } from '@gsrs-core/utils';
 import {MatAutocompleteTrigger} from '@angular/material/autocomplete';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -20,6 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
     styleUrls: ['./mini-search.component.scss'],
     standalone: true,
     imports: [
+      FormsModule,
       ReactiveFormsModule,
       MatFormFieldModule,
       MatInputModule,
