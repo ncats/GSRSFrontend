@@ -1,16 +1,21 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
 import { SubstanceProperty, SubstanceDetail, SubstanceParameter } from '../../../substance/substance.model';
 import { VocabularyTerm } from '../../../controlled-vocabulary/vocabulary.model';
-import { SubstanceFormService } from '@gsrs-core/substance-form/substance-form.service';
 import { Subscription } from 'rxjs';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
 
 @Component({
     selector: 'property-parameter-reuse',
     templateUrl: 'property-parameter-reuse-dialog.html',
     styleUrls: ['property-parameter-reuse-dialog.scss'],
-    standalone: false
+    standalone: true,
+    imports: [MatButtonModule, MatTooltipModule]
 })
+
+
 export class PropertyParameterReuseDialog implements OnInit, OnDestroy {
   deleteTimer: any;
   referencedSubstanceUuid: string;
