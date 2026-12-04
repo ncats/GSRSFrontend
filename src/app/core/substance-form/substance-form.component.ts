@@ -1,4 +1,6 @@
 import {
+  ChangeDetectorRef,
+  ComponentRef,
   Component,
   OnInit,
   AfterViewInit,
@@ -721,6 +723,11 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
     }
   }
 
+  // OnPush cards that receive replayed data during their first detectChanges() only get marked Dirty and are never redrawn; recheck once more.
+  private recheckAfterLoad(componentRef: ComponentRef<any>): void {
+    setTimeout(() => componentRef.injector.get(ChangeDetectorRef).markForCheck());
+  }
+
   /**
    * Load dynamic components into their ViewContainerRefs
    */
@@ -766,6 +773,7 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
           });
 
           this.formSections[index].dynamicComponentRef.changeDetectorRef.detectChanges();
+          this.recheckAfterLoad(this.formSections[index].dynamicComponentRef);
           finished++;
 
           if (finished >= total) {
@@ -1090,6 +1098,7 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
                     }
                   });
                   this.formSections[index].dynamicComponentRef.changeDetectorRef.detectChanges();
+                  this.recheckAfterLoad(this.formSections[index].dynamicComponentRef);
 
                   if (!this.featuresOnly){
                     this.updateHiddenFormSections();

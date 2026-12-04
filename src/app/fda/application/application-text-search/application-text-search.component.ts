@@ -10,7 +10,7 @@ import { ConfigService } from '@gsrs-core/config';
 import { ControlledVocabularyService } from '@gsrs-core/controlled-vocabulary';
 import { ApplicationService } from '../service/application.service';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -25,6 +25,7 @@ import { MatIconModule } from '@angular/material/icon';
     standalone: true,
     imports: [
       CommonModule,
+      FormsModule,
       ReactiveFormsModule,
       MatFormFieldModule,
       MatInputModule,

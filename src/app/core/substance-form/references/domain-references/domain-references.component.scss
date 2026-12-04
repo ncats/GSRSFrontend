@@ -62,3 +62,8 @@
 .ref-title {
     min-width: 200px;
 }
+
+// Long unbroken citations (URLs, DOIs) wrap anywhere so the action columns stay in view.
+td.cdk-column-citation {
+  overflow-wrap: anywhere;
+}
