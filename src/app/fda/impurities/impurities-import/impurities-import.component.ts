@@ -70,7 +70,7 @@ export interface ExtractedDocument {
   selector: 'app-impurities-import',
   templateUrl: './impurities-import.component.html',
   styleUrl: './impurities-import.component.scss',
-    standalone: true,
+  standalone: true,
   imports: [
     CommonModule,
     RouterModule,
@@ -153,9 +153,11 @@ export class ImpuritiesImportComponent implements OnInit, OnDestroy {
     private titleService: Title,
     private sanitizer: DomSanitizer) { }
 
-  async ngOnInit() {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `${environment.baseHref || ""}assets/js/pdf.worker.min.mjs`;
-
+  ngOnInit() {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+      `${environment.baseHref || ''}assets/js/pdf.worker.min.mjs`,
+      document.baseURI
+    ).href;
   }
 
   ngOnDestroy(): void {
@@ -2326,7 +2328,7 @@ export class ImpuritiesImportComponent implements OnInit, OnDestroy {
 
 
     text = text.replace(/([A-Za-z])-\s+([a-z])/g, '$1$2');
- 
+
     text = text.replace(/(\d)-\s+([a-z])/g, '$1-$2');
 
     // Strip non-ASCII from end of words

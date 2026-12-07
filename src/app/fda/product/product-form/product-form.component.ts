@@ -206,13 +206,15 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
   getProductDetails(newType?: string): void {
     if (this.id != null) {
       const id = this.id.toString();
+
       this.productService.getProduct(id).subscribe(response => {
         if (response) {
 
-          // before copy the existing product, delete the ids
+          // if newType is copy, delete the ids
           if (newType && newType === 'copy') {
             this.scrub(response);
           }
+
           this.productService.loadProduct(response);
           this.product = this.productService.product;
 
@@ -220,7 +222,11 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
             this.product.productProvenances = [{ productNames: [], productCodes: [], productDocumentations: [] }];
           }
 
+          // Load date values in DatePicker component
           this.loadDateFields();
+
+          // delete _self key from the product object that returned from server
+          delete (this.product as any)._self;
 
         } else {
           this.message = 'No Product Record found for Id ' + this.id;
@@ -288,8 +294,13 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // If there is no error on client side, check validation on server side
     if (this.validationMessages.length === 0) {
+
       this.showSubmissionMessages = false;
-      this.productService.validateProduct().pipe(take(1)).subscribe(results => {
+
+      // remove temporary fields before validation
+      let cleanProduct = this.cleanProduct();
+
+      this.productService.validateProduct(cleanProduct).pipe(take(1)).subscribe(results => {
         this.submissionMessage = null;
         this.validationMessages = results.validationMessages.filter(
           message => message.messageType.toUpperCase() === 'ERROR' || message.messageType.toUpperCase() === 'WARNING');
@@ -407,12 +418,13 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
                           this.setValidationMessage('High must be a number in Ingredient Details ' + (indexIngred + 1));
                         }
                       }
+
                       // Ingredient Name Validation
-                      if (elementIngred.$$ingredientNameValidation) {
+                      if (elementIngred.$$ingredientNameValidation && elementIngred.$$ingredientNameValidation.length > 0) {
                         this.setValidationMessage(elementIngred.$$ingredientNameValidation);
                       }
                       // Basis of Strength Validation
-                      if (elementIngred.$$basisOfStrengthValidation) {
+                      if (elementIngred.$$basisOfStrengthValidation && elementIngred.$$basisOfStrengthValidation.length > 0) {
                         this.setValidationMessage(elementIngred.$$basisOfStrengthValidation);
                       }
                     }
@@ -675,8 +687,10 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
   submit(): void {
     this.isLoading = true;
     this.loadingService.setLoading(true);
+
     // remove non-field form property/field/key from Product object
     this.product = this.cleanProduct();
+
     if (this.product) {
       if (this.product.id) {
       } else {
@@ -717,56 +731,6 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate(['/product/register']);
       this.productService.loadProduct();
     }, 5000);
-  }
-
-  cleanProduct(): Product {
-    let productStr = JSON.stringify(this.product);
-    let productCopy: Product = JSON.parse(productStr);
-
-    productCopy.productProvenances.forEach((elementProv, indexProv) => {
-      if (elementProv != null) {
-        // Loop Companies
-        elementProv.productCompanies.forEach((elementComp, indexComp) => {
-          delete elementComp._startMarketingDate;
-          delete elementComp._endMarketingDate;
-        });
-
-        // Loop Documentations IDs
-        elementProv.productDocumentations.forEach((elementDoc, indexDoc) => {
-          delete elementDoc._effectiveTime;
-        });
-      }
-    });
-
-    productCopy.productManufactureItems.forEach(elementComp => {
-      if (elementComp != null) {
-        elementComp.productLots.forEach(elementLot => {
-          if (elementLot != null) {
-
-            delete elementLot._expiryDate;
-            delete elementLot._manufactureDate;
-
-            // Loop Ingredients
-            elementLot.productIngredients.forEach(elementIngred => {
-              if (elementIngred != null) {
-
-                // remove property for Ingredient Name Validation. Do not need in the form JSON
-                if (elementIngred.$$ingredientNameValidation || elementIngred.$$ingredientNameValidation === "") {
-                  delete elementIngred.$$ingredientNameValidation;
-                }
-                // remove property for Basis of Strength Validation. Do not need in the form JSON
-                if (elementIngred.$$basisOfStrengthValidation || elementIngred.$$basisOfStrengthValidation === "") {
-                  delete elementIngred.$$basisOfStrengthValidation;
-                }
-              } // if ingred is not null
-            }); // ingred loop
-
-          } // if lot is not null
-        }); // lot loop
-      } // if comp is not null
-    }); // comp loop
-
-    return productCopy;
   }
 
   showJSON(): void {
@@ -847,6 +811,10 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   addNewProductCodeInProv(prodProvenanceIndex: number) {
     this.productService.addNewProductCodeInProv(prodProvenanceIndex);
+  }
+
+  addNewProductApplicationInProv(prodProvenanceIndex: number) {
+    this.productService.addNewProductApplicationInProv(prodProvenanceIndex);
   }
 
   addNewProductCompanyInProv(prodProvenanceIndex: number) {
@@ -973,6 +941,22 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   deleteProductCodeInProv(prodProvenanceIndex: number, prodCodeIndex: number) {
     this.productService.deleteProductCodeInProv(prodProvenanceIndex, prodCodeIndex);
+  }
+
+  confirmDeleteProductApplicationInProv(prodProvenanceIndex: number, prodApplicationIndex: number) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: { message: 'Are you sure you want to delete Product Application ' + (prodApplicationIndex + 1) + ' ?' }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && result === true) {
+        this.deleteProductApplicationInProv(prodProvenanceIndex, prodApplicationIndex);
+      }
+    });
+  }
+
+  deleteProductApplicationInProv(prodProvenanceIndex: number, prodApplicationIndex: number) {
+    this.productService.deleteProductApplicationInProv(prodProvenanceIndex, prodApplicationIndex);
   }
 
   confirmDeleteProductCompanyInProv(prodProvenanceIndex: number, prodCompanyIndex: number) {
@@ -1136,6 +1120,55 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
   decreaseOverlayZindex(): void {
     this.overlayContainer.style.zIndex = null;
+  }
+
+  cleanProduct(): Product {
+    const productCopy: Product = JSON.parse(JSON.stringify(this.product));
+
+    productCopy.productProvenances.forEach((elementProv, indexProv) => {
+      if (elementProv != null) {
+        // Loop Companies
+        elementProv.productCompanies.forEach((elementComp, indexComp) => {
+          delete elementComp._startMarketingDate;
+          delete elementComp._endMarketingDate;
+        });
+
+        // Loop Documentations IDs
+        elementProv.productDocumentations.forEach((elementDoc, indexDoc) => {
+          delete elementDoc._effectiveTime;
+        });
+      }
+    });
+
+    productCopy.productManufactureItems.forEach(elementComp => {
+      if (elementComp != null) {
+        elementComp.productLots.forEach(elementLot => {
+          if (elementLot != null) {
+
+            delete elementLot._expiryDate;
+            delete elementLot._manufactureDate;
+
+            // Loop Ingredients
+            elementLot.productIngredients.forEach(elementIngred => {
+              if (elementIngred != null) {
+
+                // remove property for Ingredient Name Validation. Do not need in the form JSON
+                if (elementIngred.$$ingredientNameValidation || elementIngred.$$ingredientNameValidation === "") {
+                  delete elementIngred.$$ingredientNameValidation;
+                }
+                // remove property for Basis of Strength Validation. Do not need in the form JSON
+                if (elementIngred.$$basisOfStrengthValidation || elementIngred.$$basisOfStrengthValidation === "") {
+                  delete elementIngred.$$basisOfStrengthValidation;
+                }
+              } // if ingred is not null
+            }); // ingred loop
+
+          } // if lot is not null
+        }); // lot loop
+      } // if comp is not null
+    }); // comp loop
+
+    return productCopy;
   }
 
   scrub(oldraw: any): any {
