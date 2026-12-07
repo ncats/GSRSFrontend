@@ -108,8 +108,8 @@ export interface ProductCode {
 
 export interface ProductApplication {
   id?: number;
-  productApplicationType?: string;
-  productApplicationNumber?: string;
+  applicationType?: string;
+  applicationNumber?: string;
   createdBy?: string;
   createDate?: number;
   modifiedBy?: string;
