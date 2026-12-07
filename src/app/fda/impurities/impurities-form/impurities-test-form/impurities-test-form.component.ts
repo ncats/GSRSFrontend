@@ -276,6 +276,8 @@ export class ImpuritiesTestFormComponent implements OnInit, OnDestroy {
 
   deleteImpuritiesAnalysis(analysisIndex: number) {
     this.impuritiesService.deleteImpuritiesAnalysis(this.impuritiesSubstanceIndex, this.impuritiesTestIndex, analysisIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   addNewImpuritiesDetails() {
@@ -306,6 +308,8 @@ export class ImpuritiesTestFormComponent implements OnInit, OnDestroy {
 
   deleteImpuritiesTest() {
     this.impuritiesService.deleteImpuritiesTest(this.impuritiesSubstanceIndex, this.impuritiesTestIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   copyImpuritiesTest() {

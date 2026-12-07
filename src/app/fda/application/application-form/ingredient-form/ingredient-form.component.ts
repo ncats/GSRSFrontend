@@ -123,6 +123,8 @@ export class IngredientFormComponent implements OnInit, OnDestroy {
 
   deleteIngredient(prodIndex: number, ingredIndex: number) {
     this.applicationService.deleteIngredient(prodIndex, ingredIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   copyIngredient(ingredient: any, prodIndex) {

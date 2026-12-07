@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, Input, AfterViewInit, OnDestroy, ViewEncapsulation, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, AfterViewInit, OnDestroy, ViewEncapsulation, Output, EventEmitter } from '@angular/core';
 import { ProductService } from '../../service/product.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingService } from '@gsrs-core/loading';
@@ -70,7 +70,8 @@ export class ProductComponentFormComponent implements OnInit {
     private productService: ProductService,
     public cvService: ControlledVocabularyService,
     private authService: AuthService,
-    private dialog: MatDialog) { }
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.username = this.authService.getUser();
@@ -98,6 +99,8 @@ export class ProductComponentFormComponent implements OnInit {
 
   deleteProductComponent(prodComponentIndex: number) {
     this.productService.deleteProductComponent(prodComponentIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   confirmDeleteProductManufacturer(prodComponentIndex: number, productManuIndex: number) {
@@ -114,6 +117,8 @@ export class ProductComponentFormComponent implements OnInit {
 
   deleteProductManufacturer(prodComponentIndex: number, productManuIndex: number) {
     this.productService.deleteProductManufacturer(prodComponentIndex, productManuIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   copyProductComponent() {
