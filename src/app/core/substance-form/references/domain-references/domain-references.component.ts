@@ -153,6 +153,8 @@ export class DomainReferencesComponent implements OnInit, OnDestroy {
 
     const dialogSubscription = dialogRef.afterClosed().subscribe(updatedReference => {
       this.overlayContainer.style.zIndex = null;
+      // The dialog edits this reference in place, so the OnPush table needs a redraw.
+      this.cdr.markForCheck();
     });
     this.subscriptions.push(dialogSubscription);
   }
