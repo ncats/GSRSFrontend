@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, Inject, OnInit} from '@angular/core';
+import {AfterViewInit, Component, Inject, OnInit} from '@angular/core';
 import {MatDialogModule, MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import cloneDeep from 'lodash/cloneDeep';
 import {MatButtonModule} from '@angular/material/button';
@@ -9,8 +9,7 @@ import {SubunitSelectorComponent} from '@gsrs-core/substance-form/subunit-select
     templateUrl: './subunit-selector-dialog.component.html',
     styleUrls: ['./subunit-selector-dialog.component.scss'],
     standalone: true,
-    imports: [MatDialogModule, MatButtonModule, SubunitSelectorComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    imports: [MatDialogModule, MatButtonModule, SubunitSelectorComponent]
 })
 export class SubunitSelectorDialogComponent implements OnInit, AfterViewInit {
   feature: any;

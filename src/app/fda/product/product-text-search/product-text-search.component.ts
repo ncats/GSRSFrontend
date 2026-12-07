@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ElementRef, AfterViewInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent, MatAutocomplete } from '@angular/material/autocomplete';
 import { debounceTime, distinctUntilChanged, switchMap, take, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -23,6 +23,7 @@ import { CommonModule } from '@angular/common';
     standalone: true,
     imports: [
       CommonModule,
+      FormsModule,
       ReactiveFormsModule,
       MatAutocompleteModule,
       MatFormFieldModule,

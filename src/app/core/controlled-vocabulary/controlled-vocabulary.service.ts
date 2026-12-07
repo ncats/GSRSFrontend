@@ -107,14 +107,12 @@ export class ControlledVocabularyService extends BaseHttpService {
   }
 
   getStructure(structure: string) {
-    const url = this.baseUrl + 'render?structure=' + structure + '&size=150&standardize=true';
+    const url = this.baseUrl + 'render?structure=' + encodeURIComponent(structure) + '&size=150&standardize=true';
     return this.http.get(url);
   }
   getStructureUrl(structure: string) {
     if(structure && structure !== null) {
-      //we used to make specific character substitutions. When the backend went to
-      structure = encodeURIComponent(structure);
-      const url = this.baseUrl + 'render?structure=' + structure + '&size=150&standardize=true';
+      const url = this.baseUrl + 'render?structure=' + encodeURIComponent(structure) + '&size=150&standardize=true';
       return url;
     } else {
       console.log(`in getStructureUrl received empty structure`);
@@ -124,10 +122,7 @@ export class ControlledVocabularyService extends BaseHttpService {
   }
 
   getStructureUrlFragment(structure: string) {
-    //we used to make specific character substitutions. When the backend went to
-    // Spring Boot 4.1
-    structure= encodeURIComponent(structure);
-    const url = this.baseUrl + 'render?structure=' + structure + '&size=150&standardize=true';
+    const url = this.baseUrl + 'render?structure=' + encodeURIComponent(structure) + '&size=150&standardize=true';
     return url;
   }
   
