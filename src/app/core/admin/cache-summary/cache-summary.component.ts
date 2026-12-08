@@ -24,7 +24,8 @@ import lodashMap from 'lodash/map';
 })
 export class CacheSummaryComponent implements OnInit, OnDestroy {
   displayedColumns: string[] = ['database', 'driver', 'product', 'latency', 'connected', 'max', 'active', 'usage'];
-  health: HealthInfo;
+  health: HealthInfo | null = null;
+
   sub: Subscription;
   runtime = '';
   currentService: string = 'substances';
@@ -72,9 +73,15 @@ export class CacheSummaryComponent implements OnInit, OnDestroy {
   }
 
   setStart() {
-    if (this.health.epoch) {
+    const health = this.health;
+
+    if (!health || !health?.epoch) {
+      return;
+    }
+
+    if (health.epoch) {
       const date = new Date();
-      const duration = moment.duration((( date.getTime() - 0) - this.health.epoch));
+      const duration = moment.duration((( date.getTime() - 0) - health.epoch));
       let timestring = '';
       if ( duration.years() !== 0) {
         timestring += duration.years() + (duration.years() > 1 ? ' years, ' : ' year, ');
@@ -94,7 +101,7 @@ export class CacheSummaryComponent implements OnInit, OnDestroy {
       if ( duration.seconds() !== 0) {
         timestring += duration.seconds() + (duration.seconds() > 1 ? ' sec' : ' sec');
       } else if (timestring === '') {
-        timestring = (( date.getTime() - 0) - this.health.epoch) + ' ms';
+        timestring = (( date.getTime() - 0) - health.epoch) + ' ms';
       }
       this.runtime = timestring;
     }

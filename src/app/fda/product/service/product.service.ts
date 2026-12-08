@@ -569,21 +569,21 @@ export class ProductService extends BaseHttpService {
     }
   }
 
-  validateProduct(): Observable<ValidationResults> {
+  validateProduct(product: Product = this.product): Observable<ValidationResults> {
     return new Observable(observer => {
-      this.validateProd().subscribe(results => {
+      this.validateProd(product).subscribe(results => {
         observer.next(results);
         observer.complete();
       }, error => {
-        observer.error();
-        observer.complete();
+        observer.error(error);
       });
     });
   }
 
-  validateProd(): Observable<ValidationResults> {
+  validateProd(product: Product = this.product): Observable<ValidationResults> {
+    // if the caller passes nothing, or passes undefined, the parameter is set to the service's own this.product
     const url = this.apiBaseUrlWithProductEntityUrl + '@validate';
-    return this.http.post(url, this.product);
+    return this.http.post<ValidationResults>(url, product);
   }
 
   deleteProduct(productId: number): Observable<any> {
@@ -716,6 +716,10 @@ export class ProductService extends BaseHttpService {
 
   deleteProductCodeInProv(prodProvenanceIndex: number, prodCodeIndex: number) {
     this.product.productProvenances[prodProvenanceIndex].productCodes.splice(prodCodeIndex, 1);
+  }
+
+  deleteProductApplicationInProv(prodProvenanceIndex: number, prodApplicationIndex: number) {
+    this.product.productProvenances[prodProvenanceIndex].productApplications.splice(prodApplicationIndex, 1);
   }
 
   deleteProductCompanyInProv(prodProvenanceIndex: number, prodCompanyIndex: number): void {

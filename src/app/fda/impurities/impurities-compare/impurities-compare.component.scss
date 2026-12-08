@@ -1,3 +1,91 @@
+.margintop20px {
+  margin-top: 20px;
+}
+
+.margintop50px {
+  margin-top: 50px;
+}
+
+.margintop90px {
+  margin-top: 90px;
+}
+
+.bordergray {
+  border: 1px solid gray;
+}
+
+.main-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/*------ Start JSON tabs -----*/
+.json-tabs {
+
+  // ---- tab row ----
+  ::ng-deep .mat-mdc-tab-header {
+    position: relative;
+    z-index: 2;                    // tabs draw above the content frame
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  ::ng-deep .mat-mdc-tab-label-container {
+    padding: 4px 4px 0 4px;        // top room so the tab borders aren't clipped; no bottom padding
+    margin: 0;
+  }
+
+  // ---- frame around the tab content (sits directly under the tabs, no gap) ----
+  ::ng-deep .mat-mdc-tab-body-wrapper {
+    margin-top: -2px;              // moves the frame up by its own border width
+    border: 2px solid #007CBA;
+    border-radius: 0 8px 8px 8px;  // square corner under the first tab
+    padding: 8px;
+  }
+
+  // ---- every tab (inactive look): white, blue border, blue text ----
+  ::ng-deep .mat-mdc-tab {
+    height: 48px;
+    min-width: 190px;
+    margin-right: 10px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 2px solid #007CBA;
+    border-radius: 8px 8px 0 0;
+    opacity: 1;                    // Material dims inactive tabs by default
+
+    .mdc-tab__text-label {
+      color: #007CBA;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    &:not(.mdc-tab--active):hover {
+      background: #e8f4f8;
+    }
+  }
+
+  // ---- selected tab: blue fill, dark-blue border, white bold text ----
+  ::ng-deep .mat-mdc-tab.mdc-tab--active {
+    background: #007CBA;
+    border: 3px solid #222C67;
+    border-bottom-color: #007CBA;  // bottom edge matches the frame so the tab joins it
+
+    .mdc-tab__text-label {
+      color: #ffffff;
+      font-weight: 700;
+    }
+  }
+
+  // ---- hide Material's underline bar (the fill and border mark the selected tab) ----
+  ::ng-deep .mdc-tab-indicator {
+    display: none;
+  }
+}
+/*------ End JSON Tabs -------*/
+
 .comparison-container {
   margin-top: 2rem;
   position: relative;
@@ -23,15 +111,15 @@
   background-color: #f8f9fa;
   border-radius: 8px;
   border: 2px solid;
-  
+
   &.left-header {
     border-color: #007CBA;
   }
-  
+
   &.right-header {
     border-color: #222C67;
   }
-  
+
   .standard-badge {
     display: inline-block;
     padding: 0.4rem 1rem;
@@ -40,16 +128,16 @@
     font-size: 1rem;
     margin-bottom: 0.75rem;
     color: white;
-    
+
     &.usp {
       background-color: #007CBA;
     }
-    
+
     &.ep {
       background-color: #222C67;
     }
   }
-  
+
   h2 {
     font-size: 1.5rem;
     color: #2E2925;
@@ -82,15 +170,15 @@
   display: grid;
   grid-template-columns: 200px 1fr 1fr;
   border-bottom: 1px solid #e0e0e0;
-  
+
   &:last-child {
     border-bottom: none;
   }
-  
+
   &.full-width {
     grid-template-columns: 200px 1fr 1fr;
   }
-  
+
   // Bold source row
   &.source-row {
     .comparison-value {
@@ -116,17 +204,17 @@
   background-color: white;
   color: #2E2925;
   line-height: 1.6;
-  
+
   &:first-of-type {
     border-right: 1px solid #e0e0e0;
   }
-  
+
   &.bold-value {
     font-weight: 700;
     font-size: 1.1rem;
     color: #222C67;
   }
-  
+
   em {
     color: #6D6E71;
   }
@@ -136,12 +224,12 @@
 .substance-main-item {
   padding: 1.5rem 0;
   border-bottom: 2px solid #e0e0e0;
-  
+
   &:last-child {
     border-bottom: none;
     padding-bottom: 0;
   }
-  
+
   &:first-child {
     padding-top: 0;
   }
@@ -152,12 +240,12 @@
   margin-bottom: 0.75rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid #f0f0f0;
-  
+
   strong {
     color: #222C67;
     font-weight: 700;
   }
-  
+
   .approval-id {
     color: #007CBA;
     font-weight: 600;
@@ -174,7 +262,7 @@
   border-radius: 4px;
   margin-bottom: 0.75rem;
   font-size: 0.85rem;
-  
+
   .metadata-item {
     strong {
       color: #6D6E71;
@@ -190,7 +278,7 @@
   background-color: #e8f4f8;
   border-left: 4px solid #007CBA;
   border-radius: 4px;
-  
+
   strong {
     color: #222C67;
   }
@@ -203,7 +291,7 @@
   background-color: #fafafa;
   border: 1px solid #e0e0e0;
   border-radius: 6px;
-  
+
   &:first-child {
     margin-top: 1rem;
   }
@@ -223,13 +311,13 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 0.75rem;
   margin-bottom: 1rem;
-  
+
   .test-field {
     font-size: 0.9rem;
     padding: 0.5rem;
     background-color: white;
     border-radius: 4px;
-    
+
     strong {
       color: #222C67;
       font-weight: 600;
@@ -244,7 +332,7 @@
   background-color: white;
   border: 1px solid #e0e0e0;
   border-radius: 4px;
-  
+
   h5 {
     margin: 0 0 0.75rem 0;
     color: #222C67;
@@ -257,11 +345,11 @@
   padding: 0.75rem;
   background-color: #f8f9fa;
   border-left: 3px solid #007CBA;
-  
+
   &:last-child {
     margin-bottom: 0;
   }
-  
+
   strong {
     color: #222C67;
   }
@@ -279,12 +367,12 @@
   background-color: #fff9e6;
   border: 1px solid #ffd966;
   border-radius: 4px;
-  
+
   h5 {
     margin: 0 0 0.5rem 0;
     color: #222C67;
   }
-  
+
   .solution-table-note {
     color: #6D6E71;
     font-size: 0.9rem;
@@ -298,18 +386,18 @@
   background-color: white;
   border: 1px solid #e0e0e0;
   border-radius: 4px;
-  
+
   .prep-field {
     margin-bottom: 0.75rem;
     padding: 0.75rem;
     background-color: #f0f8ff;
     border-left: 3px solid #007CBA;
     font-size: 0.9rem;
-    
+
     &:last-child {
       margin-bottom: 0;
     }
-    
+
     strong {
       color: #222C67;
       display: block;
@@ -325,18 +413,18 @@
   background-color: white;
   border: 1px solid #e0e0e0;
   border-radius: 4px;
-  
+
   .suit-field {
     margin-bottom: 0.5rem;
     padding: 0.5rem;
     background-color: #f0fff4;
     border-left: 3px solid #4caf50;
     font-size: 0.9rem;
-    
+
     &:last-child {
       margin-bottom: 0;
     }
-    
+
     strong {
       color: #222C67;
     }
@@ -350,7 +438,7 @@
   background-color: white;
   border: 1px solid #e0e0e0;
   border-radius: 4px;
-  
+
   h5 {
     margin: 0 0 1rem 0;
     color: #222C67;
@@ -364,19 +452,19 @@
   background-color: #fff5f5;
   border: 1px solid #ffcdd2;
   border-radius: 4px;
-  
+
   &:last-child {
     margin-bottom: 0;
   }
-  
+
   .analysis-field {
     margin-bottom: 0.5rem;
     font-size: 0.9rem;
-    
+
     &:last-child {
       margin-bottom: 0;
     }
-    
+
     &.formula {
       font-family: 'Courier New', monospace;
       background-color: #ffe0e0;
@@ -384,7 +472,7 @@
       border-radius: 3px;
       margin-top: 0.5rem;
     }
-    
+
     strong {
       color: #222C67;
     }
@@ -394,7 +482,7 @@
 // Impurities Details Section
 .impurities-details-section {
   margin-top: 1.5rem;
-  
+
   h5 {
     margin: 0 0 1rem 0;
     color: #222C67;
@@ -409,11 +497,11 @@
   font-size: 0.85rem;
   background-color: white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  
+
   thead {
     background-color: #222C67;
     color: white;
-    
+
     th {
       padding: 0.75rem;
       text-align: left;
@@ -422,17 +510,17 @@
       font-size: 0.85rem;
     }
   }
-  
+
   tbody {
     tr {
       &:nth-child(even) {
         background-color: #f8f9fa;
       }
-      
+
       &:hover {
         background-color: #e8f4f8;
       }
-      
+
       td {
         padding: 0.75rem;
         border: 1px solid #e0e0e0;
@@ -450,16 +538,16 @@
   background-color: #fff3e0;
   border: 1px solid #ffb74d;
   border-radius: 4px;
-  
+
   h5 {
     margin: 0 0 0.75rem 0;
     color: #222C67;
   }
-  
+
   .unspec-item {
     margin-bottom: 0.5rem;
     font-size: 0.9rem;
-    
+
     &:last-child {
       margin-bottom: 0;
     }
@@ -473,7 +561,7 @@
   background-color: #f8f9fa;
   border-left: 3px solid #6D6E71;
   margin-bottom: 0.75rem;
-  
+
   &:last-child {
     margin-bottom: 0;
   }
@@ -481,7 +569,7 @@
 
 .solvent-detail {
   font-size: 0.9rem;
-  
+
   strong {
     color: #222C67;
   }
@@ -504,21 +592,21 @@
 @media (max-width: 1200px) {
   .comparison-row {
     grid-template-columns: 150px 1fr 1fr;
-    
+
     &.full-width {
       grid-template-columns: 150px 1fr 1fr;
     }
   }
-  
+
   .impurities-table {
     font-size: 0.75rem;
-    
+
     thead th,
     tbody td {
       padding: 0.5rem;
     }
   }
-  
+
   .substance-metadata {
     grid-template-columns: 1fr;
   }
@@ -529,43 +617,34 @@
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  
+
   .comparison-row {
     grid-template-columns: 1fr;
-    
+
     &.full-width {
       grid-template-columns: 1fr;
     }
-    
+
     .comparison-label {
       border-right: none;
       border-bottom: 1px solid #e0e0e0;
       background-color: #e8e8e8;
     }
-    
+
     .comparison-value:first-of-type {
       border-right: none;
       border-bottom: 1px solid #e0e0e0;
     }
   }
-  
+
   .test-info-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .impurities-table {
     display: block;
     overflow-x: auto;
   }
-}
-
-// Existing styles preserved
-.margintop50px {
-  margin-top: 50px;
-}
-
-.margintop20px {
-  margin-top: 20px;
 }
 
 .scrollable-container {
@@ -573,18 +652,23 @@
 }
 
 .cards-container {
-  padding: 1rem;
+  padding: 0px;
 }
 
-.title_box {
-  margin-bottom: 1rem;
-  
+/*
+.title_box.title-left {
+  display: block;
+  text-align: left;
+  justify-content: flex-start;
+  align-items: flex-start;
+
   .title {
     font-size: 2rem;
     font-weight: 600;
     color: #007CBA;
   }
 }
+*/
 
 .subtitle {
   color: #6D6E71;
@@ -622,7 +706,7 @@
   .compare-button,
   .clear-button {
     height: 56px;
-    
+
     mat-icon {
       margin-right: 8px;
     }
@@ -652,4 +736,404 @@
   color: #6D6E71;
   font-size: 1.1rem;
   font-style: italic;
+}
+
+// JSON File/Text Compare Tab
+
+.json-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background-color: #f8f9fa;
+  border: 2px dashed #007CBA;
+  border-radius: 8px;
+}
+
+.json-input-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.json-input-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0.5rem;
+
+  strong {
+    color: #222C67;
+    font-size: 1.1rem;
+  }
+
+  .json-file-name {
+    flex: 1;
+    color: #6D6E71;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  mat-icon {
+    margin-right: 6px;
+  }
+}
+
+.json-textarea-field textarea.json-textarea {
+  white-space: pre;
+  overflow: auto;
+  max-height: 420px;
+  font-family: 'Courier New', monospace;
+}
+
+.json-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 1rem 0 0.5rem;
+
+  .ignore-keys-field {
+    flex: 1;
+    min-width: 300px;
+  }
+}
+
+.json-buttons {
+  margin: 0.5rem 0 1rem;
+  flex-wrap: wrap;
+
+  mat-icon {
+    margin-right: 6px;
+  }
+}
+
+.json-results {
+  margin-top: 1.5rem;
+}
+
+.json-identical {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 1rem 1.25rem;
+  background-color: #e8f5e9;
+  border-left: 4px solid #2e7d32;
+  color: #1b5e20;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.json-tree-box {
+  flex: none; // don't let the flex column shrink it
+  box-sizing: border-box;
+  height: 460px; // same as .hl-editor
+  overflow: auto; // vertical AND horizontal scrollbars
+  background: #fff;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+
+  ngx-json-viewer {
+    display: block;
+  }
+
+  // undo the viewer's own clipping so the content can grow and this box can scroll
+  ::ng-deep .ngx-json-viewer {
+    height: auto;
+    overflow: visible;
+    width: max-content; // long lines scroll sideways instead of being cut off
+    min-width: 100%;
+  }
+}
+
+.json-diff-table ngx-json-viewer {
+  --ngx-json-font-size: 13px;
+}
+
+.json-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  .chip {
+    border: 1px solid #ccc;
+    background: white;
+    border-radius: 16px;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+
+    &.active {
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(0, 124, 186, 0.4);
+    }
+
+    &.added {
+      border-color: #2e7d32;
+      color: #2e7d32;
+    }
+
+    &.removed {
+      border-color: #c62828;
+      color: #c62828;
+    }
+
+    &.changed {
+      border-color: #ef6c00;
+      color: #ef6c00;
+    }
+  }
+}
+
+.json-diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.85rem;
+
+  thead th {
+    background-color: #222C67;
+    color: white;
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #1a2050;
+  }
+
+  tbody td {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #e0e0e0;
+    vertical-align: top;
+    word-break: break-word;
+  }
+
+  .diff-added td {
+    background-color: #e8f5e9;
+  }
+
+  .diff-removed td {
+    background-color: #ffebee;
+  }
+
+  .diff-changed td {
+    background-color: #fff8e1;
+  }
+
+  .diff-path {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+  }
+
+  .diff-value {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    max-height: 220px;
+    overflow: auto;
+  }
+
+  .diff-badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 12px;
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+
+    &.badge-added {
+      background-color: #2e7d32;
+    }
+
+    &.badge-removed {
+      background-color: #c62828;
+    }
+
+    &.badge-changed {
+      background-color: #ef6c00;
+    }
+  }
+}
+
+// ===================== Highlighted JSON editor =====================
+$hl-line-h: 20px; // keep equal to JSON_LINE_HEIGHT in the component
+$hl-pad: 8px;
+
+.hl-editor {
+  display: flex;
+  height: 460px;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+}
+
+.hl-gutter {
+  flex: 0 0 52px;
+  overflow: hidden;
+  background: #fafafa;
+  border-right: 1px solid #e0e0e0;
+  padding: $hl-pad 0;
+  box-sizing: border-box;
+  user-select: none;
+
+  .hl-gn {
+    height: $hl-line-h;
+    line-height: $hl-line-h;
+    padding-right: 8px;
+    text-align: right;
+    color: #999;
+    font-size: 12px;
+    border-left: 3px solid transparent;
+  }
+
+  .hl-gn.row-added {
+    border-left-color: #2e7d32;
+    color: #2e7d32;
+  }
+
+  .hl-gn.row-removed {
+    border-left-color: #c62828;
+    color: #c62828;
+  }
+
+  .hl-gn.row-changed {
+    border-left-color: #ef6c00;
+    color: #ef6c00;
+  }
+}
+
+.hl-body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.hl-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: $hl-pad 0;
+  box-sizing: border-box;
+  pointer-events: none;
+
+  .hl-row {
+    height: $hl-line-h;
+  }
+}
+
+.hl-spacer {
+  height: 24px;
+}
+
+// lets the layers scroll as far as the textarea (horizontal scrollbar)
+
+.row-added {
+  background: rgba(46, 125, 50, 0.20);
+}
+
+.row-removed {
+  background: rgba(198, 40, 40, 0.18);
+}
+
+.row-changed {
+  background: rgba(239, 108, 0, 0.22);
+}
+
+.hl-textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: $hl-pad 8px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent; // so the colour rows show through
+  color: #1a1a1a;
+  font: inherit;
+  line-height: $hl-line-h;
+  white-space: pre; // no wrapping, so 1 text line = 1 row
+  overflow: auto;
+  tab-size: 2;
+}
+
+// ---- summary bar ----
+.json-summary {
+  align-items: center;
+
+  .diff-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 12px;
+
+    mat-icon {
+      margin-right: 4px;
+    }
+  }
+
+  .diff-nav-pos {
+    font-weight: 600;
+    color: #222C67;
+  }
+
+  .diff-nav-path {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #6D6E71;
+  }
+}
+
+.hl-legend {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.85rem;
+  color: #6D6E71;
+
+  .lg {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin: 0 4px 0 12px;
+    vertical-align: middle;
+    border-radius: 2px;
+  }
+
+  .lg.removed {
+    background: rgba(198, 40, 40, 0.35);
+  }
+
+  .lg.added {
+    background: rgba(46, 125, 50, 0.35);
+  }
+
+  .lg.changed {
+    background: rgba(239, 108, 0, 0.40);
+  }
+}
+
+.json-stale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: #fff8e1;
+  border-left: 4px solid #ef6c00;
+  border-radius: 4px;
+  color: #6b3a00;
+}
+
+@media (max-width: 1024px) {
+  .json-inputs {
+    grid-template-columns: 1fr;
+  }
 }
