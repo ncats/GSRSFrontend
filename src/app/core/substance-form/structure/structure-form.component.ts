@@ -36,6 +36,8 @@ export class StructureFormComponent implements OnInit, OnDestroy {
   @Input() hideAccess = true;
   @Input() showSettings = false;
   @Input() type?: string;
+  // Bumped by the parent after in-place structure updates so OnPush redraws.
+  @Input() revision = 0;
   @Output() structureImported = new EventEmitter<InterpretStructureResponse>();
   private subscriptions: Array<Subscription> = [];
 

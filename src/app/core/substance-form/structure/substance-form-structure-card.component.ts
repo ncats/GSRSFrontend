@@ -73,6 +73,8 @@ export class SubstanceFormStructureCardComponent extends SubstanceFormBase imple
     'TYPE'
   ];
   showNitrosamineButton = false;
+  // Passed to the OnPush structure form, which can't see in-place structure mutations.
+  structureRevision = 0;
   @ViewChild(StructureEditorComponent) structureEditorComponent!: StructureEditorComponent;
 
   // Replaced when the editor changes to avoid duplicate handlers.
@@ -328,6 +330,7 @@ export class SubstanceFormStructureCardComponent extends SubstanceFormBase imple
         });
 
         this.structure.uuid = '';
+        this.structureRevision++;
         this.substanceFormStructureService.updateMoieties(structurePostResponse.moieties);
         if (this.substanceType !== 'polymer') {
         if (structurePostResponse.moieties && structurePostResponse.moieties.length > 1) {

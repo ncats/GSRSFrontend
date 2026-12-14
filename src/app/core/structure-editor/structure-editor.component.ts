@@ -106,8 +106,11 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
 
   ];
   private ketcherUrls = [
-    `${environment.baseHref || ''}assets/ketcher/static/js/main.963f80c2.js`,
-    `${environment.baseHref || ''}assets/ketcher/static/js/583.7fb8b79c.chunk.js`,
+    `${environment.baseHref || ''}assets/ketcher/static/js/main.e47c48ad.js`,
+    // Ketcher's lazy chunks resolve page-relative, so preload them all from the assets path
+    `${environment.baseHref || ''}assets/ketcher/static/js/127.aa15387f.chunk.js`,
+    `${environment.baseHref || ''}assets/ketcher/static/js/609.d5254829.chunk.js`,
+    `${environment.baseHref || ''}assets/ketcher/static/js/114.cd66d630.chunk.js`,
   ];
 
   constructor(
@@ -116,7 +119,7 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
     private loadingService: LoadingService,
     private configService: ConfigService,
     private dialog: MatDialog,
-    private overlayContainerService: OverlayContainer,
+    private overlayContainerService: OverlayContainer
   ) { }
 
   ngOnDestroy(): void {
@@ -322,10 +325,18 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
       }
 
       const node2 = document.createElement('link');
-      node2.href = `${environment.baseHref || ''}assets/ketcher/static/css/main.3fc9c0f8.css`;
+      node2.href = `${environment.baseHref || ''}assets/ketcher/static/css/main.96b87be0.css`;
       node2.rel = "stylesheet";
       document.getElementsByTagName('head')[0].appendChild(node2);
     }
+
+    // get value for paramerter imageUrl
+    /*let imageUrl = this.activatedRoute.snapshot.queryParams['url'] || null;
+    if (imageUrl) {
+      this.createImage(imageUrl);
+    }
+    */  
+   
   }
 
   private getKetcherRootEl(): HTMLElement | null {
@@ -406,7 +417,7 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
       }
 
       const node2 = document.createElement('link');
-      node2.href = `${environment.baseHref || ''}assets/ketcher/static/css/main.3fc9c0f8.css`;
+      node2.href = `${environment.baseHref || ''}assets/ketcher/static/css/main.96b87be0.css`;
       node2.rel = "stylesheet";
       document.getElementsByTagName('head')[0].appendChild(node2);
 
@@ -451,7 +462,8 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private afterEditorIsVisible(callback: () => void): void {
-    window.requestAnimationFrame(callback);
+    // Two frames so Ketcher 3.x measures its un-hidden canvas before loading, otherwise the structure lands top-left
+    window.requestAnimationFrame(() => window.requestAnimationFrame(callback));
   }
 
   toggleEditor() {

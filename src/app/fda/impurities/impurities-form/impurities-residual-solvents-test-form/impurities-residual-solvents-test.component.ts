@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 
 import { ConfigService } from '@gsrs-core/config';
@@ -51,7 +51,8 @@ export class ImpuritiesResidualSolventsTestComponent implements OnInit {
     private configService: ConfigService,
     private loadingService: LoadingService,
     private authService: AuthService,
-    private dialog: MatDialog) { }
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
   }
@@ -116,6 +117,8 @@ export class ImpuritiesResidualSolventsTestComponent implements OnInit {
 
   deleteImpuritiesResdiualSolventTest() {
     this.impuritiesService.deleteImpuritiesResdiualSolventTest(this.impuritiesSubstanceIndex, this.residualSolventsTestIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   confirmDeleteImpuritiesTest() {

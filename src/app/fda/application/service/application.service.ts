@@ -826,7 +826,9 @@ export class ApplicationService extends BaseHttpService {
   }
 
   saveApplication(): Observable<Application> {
-    const url = this.apiBaseUrlWithApplicationEntityUrl;
+      // Remove the last slash from the url
+    const url = this.apiBaseUrlWithApplicationEntityUrl.replace(/\/$/, '');
+
     const params = new HttpParams();
     const options = {
       params: params,

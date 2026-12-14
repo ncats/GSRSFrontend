@@ -363,7 +363,9 @@ export class InvitroPharmacologyService extends BaseHttpService {
   }
 
   saveAssay(): Observable<InvitroAssayInformation> {
-    const url = this.apiBaseUrlWithInvitroPharmEntityUrl;
+    // Remove the last slash from the url
+    const url = this.apiBaseUrlWithInvitroPharmEntityUrl.replace(/\/$/, '');
+
     const params = new HttpParams();
     const options = {
       params: params,
@@ -391,13 +393,7 @@ export class InvitroPharmacologyService extends BaseHttpService {
         'Content-type': 'application/json'
       }
     };
-    // Update In Vitro Pharmacology ASSAY
-    //if ((this.assay != null) && (this.assay.id)) {
     return this.http.put<InvitroAssayInformation>(url, this.assay, options);
-    //  } else {
-    //    // Save New In Vitro Pharmacology ASSAY
-    //    return this.http.post<InvitroAssayInformation>(url, this.assay, options);
-    //  }
   }
 
   saveBulkAssays(bulkAssays: any): Observable<any> {
