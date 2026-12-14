@@ -107,7 +107,7 @@
         }
         </h4> 
         @if(property.parameters) {
-        <mat-list > <!--*ngIf="property.parameters"-->
+        <mat-list > 
           <div mat-list-item>
 
           @if (property.parameters) {
@@ -121,7 +121,7 @@
                     >
                     <mat-icon svgIcon="delete_forever"></mat-icon>
                   </button>
-                  <span>{{ parameter.name }} blah</span>
+                  <span>{{ parameter.name }}</span>
                   @if (parameter.value !== null) {
                     <span>
                       <span>
