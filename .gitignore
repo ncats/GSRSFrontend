@@ -60,3 +60,6 @@ Thumbs.db
 DEBUG-*.md
 *-EVIDENCE.md
 SIDENAV-*.md
+
+# Other
+*.bundle

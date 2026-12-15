@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   OnInit,
   Input,
@@ -119,13 +120,15 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
     private loadingService: LoadingService,
     private configService: ConfigService,
     private dialog: MatDialog,
-    private overlayContainerService: OverlayContainer
+    private overlayContainerService: OverlayContainer,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnDestroy(): void {
     window.removeEventListener('drop', this.preventDrag);
     window.removeEventListener('dragover', this.preventDrag);
     window.removeEventListener('paste', this.checkPaste);
+    window.removeEventListener('paste', this.checkImagePaste, true);
     (<HTMLCanvasElement>this.myCanvas.nativeElement).removeEventListener('click', this.listener);
 
     if (this.reloadKetcherSubscription) {
@@ -144,6 +147,7 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
     window.removeEventListener('drop', this.preventDrag);
     window.removeEventListener('dragover', this.preventDrag);
     window.removeEventListener('paste', this.checkPaste);
+    window.removeEventListener('paste', this.checkImagePaste, true);
     // Delete existing Ketcher instance
     delete this.ketcher;
     delete window['ketcher'];
@@ -244,6 +248,14 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
+  // Capture phase runs before Ketcher's own paste listener, which otherwise tries to load the image paste and shows a convert error
+  checkImagePaste = (event: ClipboardEvent) => {
+    const items = event.clipboardData ? Array.from(event.clipboardData.items) : [];
+    if (items.some(item => item.type.indexOf('image') !== -1)) {
+      this.checkPaste(event);
+    }
+  }
+
   // when a dialog is opened / z-index changes occur, the editor loses it's reference this resets it when it's focused
   // there is probably a better way of doing this by applying something to all dialog close events. you must first set it to 0 to take
   click = (event: Event) => {
@@ -274,6 +286,7 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
       window.addEventListener('dragover', this.preventDrag);
       window.addEventListener('drop', this.preventDrag);
       window.addEventListener('paste', this.checkPaste);
+      window.addEventListener('paste', this.checkImagePaste, true);
 
       // if JSDraw is NOT Enable or is disable
       if (this.configService && this.configService.configData && this.configService.configData.disableJSDraw) {
@@ -391,6 +404,7 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
     window.addEventListener('dragover', this.preventDrag);
     window.addEventListener('drop', this.preventDrag);
     window.addEventListener('paste', this.checkPaste);
+    window.addEventListener('paste', this.checkImagePaste, true);
     this.overlayContainer = this.overlayContainerService.getContainerElement();
     if (isPlatformBrowser(this.platformId)) {
 
@@ -462,7 +476,8 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private afterEditorIsVisible(callback: () => void): void {
-    window.requestAnimationFrame(callback);
+    // Two frames so Ketcher 3.x measures its un-hidden canvas before loading, otherwise the structure lands top-left
+    window.requestAnimationFrame(() => window.requestAnimationFrame(callback));
   }
 
   toggleEditor() {
@@ -638,6 +653,7 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
         }, error => {
           this.canvasMessage = 'Structure not detectable';
           this.loadingService.setLoading(false);
+          this.cdr.markForCheck();
         });
 
       } else {
@@ -650,37 +666,48 @@ export class StructureEditorComponent implements OnInit, AfterViewInit, OnDestro
     }, error => {
       this.canvasMessage = 'Structure not detectable';
       this.loadingService.setLoading(false);
+      this.cdr.markForCheck();
     });
   }
 
   createImage(url: string): void {
-    const img = new Image;
-    img.src = url;
+    const img = new Image();
     img.onload = () => {
-      this.canvasToggle = true;
-      this.height = img.height;
-      this.width = img.width;
-      setTimeout(() => {
-        // drawing on canvas and using it to get another data url yields better results.
-        this.context.drawImage(img, 0, 0, img.width, img.height);
-        url = this.canvasCopy.toDataURL();
-        setTimeout(() => {
-          // compress data url to below molvec max
-          if (url.length > 100000) {
-            url = this.canvasCopy.toDataURL('image/jpeg', 100000 / url.length);
-          }
-          this.context.clearRect(0, 0, this.canvasCopy.width, this.canvasCopy.height);
-          while ((img.height > 700) || (img.width > 900)) {
-            img.height = img.height * .9;
-            img.width = img.width * .9;
-          }
-          this.canvasCopy.width = img.width;
-          this.canvasCopy.height = img.height;
-          this.context.drawImage(img, 0, 0, img.width, img.height);
-          this.sendToMolvec(url);
-        });
-      });
+      // Encode on a canvas sized to this image so the result never depends on change detection timing
+      const encodeCanvas = document.createElement('canvas');
+      encodeCanvas.width = img.width;
+      encodeCanvas.height = img.height;
+      const encodeContext = encodeCanvas.getContext('2d');
+      // White background so transparent pixels don't turn black when compressed to JPEG
+      encodeContext.fillStyle = '#ffffff';
+      encodeContext.fillRect(0, 0, img.width, img.height);
+      encodeContext.drawImage(img, 0, 0, img.width, img.height);
+      let dataUrl = encodeCanvas.toDataURL();
+      // compress data url to below molvec max
+      if (dataUrl.length > 100000) {
+        dataUrl = encodeCanvas.toDataURL('image/jpeg', 100000 / dataUrl.length);
+      }
+      this.drawPreview(img);
+      this.sendToMolvec(dataUrl);
     };
+    img.src = url;
+  }
+
+  // Preview canvas is sized directly here, not via template binding, so OnPush hosts can't leave it stale
+  private drawPreview(img: HTMLImageElement): void {
+    let previewWidth = img.width;
+    let previewHeight = img.height;
+    while ((previewHeight > 700) || (previewWidth > 900)) {
+      previewHeight = previewHeight * .9;
+      previewWidth = previewWidth * .9;
+    }
+    this.canvasToggle = true;
+    this.width = previewWidth;
+    this.height = previewHeight;
+    this.canvasCopy.width = previewWidth;
+    this.canvasCopy.height = previewHeight;
+    this.context.drawImage(img, 0, 0, previewWidth, previewHeight);
+    this.cdr.markForCheck();
   }
 
   catchPaste(event: ClipboardEvent): void {

@@ -31,4 +31,22 @@ describe('StructureFormComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should redraw the formula after an in-place mutation when revision changes', async () => {
+    const structure: any = { formula: 'C2H6O' };
+    fixture.componentRef.setInput('type', 'structure');
+    fixture.componentRef.setInput('structure', structure);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[name="formula"]');
+    expect(input.value).toBe('C2H6O');
+
+    structure.formula = 'C6H6';
+    fixture.componentRef.setInput('revision', 1);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(input.value).toBe('C6H6');
+  });
 });

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 
 import { ConfigService } from '@gsrs-core/config';
@@ -57,7 +57,8 @@ export class ImpuritiesDetailsFormComponent implements OnInit {
     private configService: ConfigService,
     private loadingService: LoadingService,
     private authService: AuthService,
-    private dialog: MatDialog) { }
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
   }
@@ -133,6 +134,8 @@ export class ImpuritiesDetailsFormComponent implements OnInit {
 
   deleteImpuritiesDetails() {
     this.impuritiesService.deleteImpuritiesDetails(this.impuritiesSubstanceIndex, this.impuritiesTestIndex, this.impuritiesDetailsIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   confirmDeleteIdentityCriteria(impuritiesDetailsIndex: number, identityCriteriaIndex: number) {
@@ -150,6 +153,8 @@ export class ImpuritiesDetailsFormComponent implements OnInit {
   deleteIdentityCriteria(identityCriteriaIndex: number) {
     this.impuritiesService.deleteIdentityCriteria(this.impuritiesSubstanceIndex,
       this.impuritiesTestIndex, this.impuritiesDetailsIndex, identityCriteriaIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
 }

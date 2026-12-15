@@ -46,7 +46,8 @@ export class SubstanceFormService implements OnDestroy {
   private substanceOtherLinksEmitter = new ReplaySubject<Array<Link>>();
   private substanceStructuralModificationsEmitter = new ReplaySubject<Array<StructuralModification>>();
   private substanceCysteineEmitter = new ReplaySubject<Array<Site>>();
-  private substanceFormActionEmitter = new ReplaySubject<'load' | 'unload'>();
+  // Buffer of 1: late-created section services must only replay the latest action, not the whole tab history.
+  private substanceFormActionEmitter = new ReplaySubject<'load' | 'unload'>(1);
   private simplifiedFormEmitter = new ReplaySubject<boolean>();
 
   private definitionEmitter = new Subject<SubstanceFormDefinition>();

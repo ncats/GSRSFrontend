@@ -1,3 +1,28 @@
+<div>
+    <mat-form-field>
+      <mat-label>Service</mat-label>
+      <mat-select
+        [(ngModel)]="currentService"
+        (selectionChange)="onServiceSelectionChange($event)">
+
+        @for (option of services; track option) {
+          <mat-option [value]="option">
+            {{ option }}
+          </mat-option>
+        }
+
+      </mat-select>
+    </mat-form-field>
+</div>
+
+@if (isError) {
+  <div>
+    <mat-card>
+      <p>Error Loading Health Information</p>
+    </mat-card>
+  </div>
+}
+
 @if (health) {
   <div class = "cache-container">
     <div  class = "data-column">

@@ -107,16 +107,12 @@ export class ControlledVocabularyService extends BaseHttpService {
   }
 
   getStructure(structure: string) {
-    const url = this.baseUrl + 'render?structure=' + structure + '&size=150&standardize=true';
+    const url = this.baseUrl + 'render?structure=' + encodeURIComponent(structure) + '&size=150&standardize=true';
     return this.http.get(url);
   }
   getStructureUrl(structure: string) {
     if(structure && structure !== null) {
-      structure = structure.replace(/[;]/g, '%3B')
-      .replace(/[#]/g, '%23')
-      .replace(/[+]/g, '%2B')
-      .replace(/[|]/g, '%7C');
-      const url = this.baseUrl + 'render?structure=' + structure + '&size=150&standardize=true';
+      const url = this.baseUrl + 'render?structure=' + encodeURIComponent(structure) + '&size=150&standardize=true';
       return url;
     } else {
       console.log(`in getStructureUrl received empty structure`);
@@ -126,8 +122,7 @@ export class ControlledVocabularyService extends BaseHttpService {
   }
 
   getStructureUrlFragment(structure: string) {
-    structure = structure.replace(/%/g, "%25").replace(/#/g, "%23").replace(/[;]/g, "%3B").replace(/[+]/g, "%2B");
-    const url = this.baseUrl + 'render?structure=' + structure + '&size=150&standardize=true';
+    const url = this.baseUrl + 'render?structure=' + encodeURIComponent(structure) + '&size=150&standardize=true';
     return url;
   }
   

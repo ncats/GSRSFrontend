@@ -18,3 +18,8 @@
 .bottom-border {
   border-bottom: 1px solid var(--sub-hierarchy-odd-bg-color);
 }
+
+// Long fragment names wrap anywhere so the table never pushes Modification ID out of view.
+td.cdk-column-Modification-Name {
+  overflow-wrap: anywhere;
+}

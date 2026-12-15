@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, Input, AfterViewInit, OnDestroy, ViewEncapsulation, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, AfterViewInit, OnDestroy, ViewEncapsulation, Output, EventEmitter } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDatepickerModule, MatDatepickerInputEvent } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
@@ -75,7 +75,8 @@ export class ProductLotFormComponent implements OnInit {
     public cvService: ControlledVocabularyService,
     private authService: AuthService,
     private overlayContainerService: OverlayContainer,
-    private dialog: MatDialog) { }
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.overlayContainer = this.overlayContainerService.getContainerElement();
@@ -117,6 +118,8 @@ export class ProductLotFormComponent implements OnInit {
 
   deleteProductLot(prodComponentIndex: number, prodLotIndex: number) {
     this.productService.deleteProductLot(prodComponentIndex, prodLotIndex);
+    // Service deletes in place; redraw this view and its OnPush ancestors.
+    this.cdr.markForCheck();
   }
 
   addNewProductIngredient(prodComponentIndex: number, prodLotIndex: number) {

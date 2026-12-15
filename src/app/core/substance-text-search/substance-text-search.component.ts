@@ -10,7 +10,7 @@ import {
   EventEmitter,
   OnDestroy,
 } from "@angular/core";
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { FormControl, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import {
   MatAutocompleteModule,
   MatAutocompleteSelectedEvent,
@@ -43,6 +43,7 @@ import { CommonModule } from "@angular/common";
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
     MatAutocompleteModule,
     MatFormFieldModule,

@@ -51,8 +51,7 @@
         property.propertyType === 'PROTEIN FEATURE' ||
         property.propertyType === 'NUCLEIC ACID FEATURE'
         ) {
-        <div
-          >
+        <div>
           <div class="amount-title">Site Range</div>
           <input [(ngModel)]="_nonNumeric" (focusout)="validateRange()" />
           <button
@@ -68,9 +67,7 @@
         property.propertyType !== 'PROTEIN FEATURE' &&
         property.propertyType !== 'NUCLEIC ACID FEATURE'
         ) {
-        <div
-          class="flex-column referenced-substance"
-          >
+        <div class="flex-column referenced-substance" >
           <app-substance-selector
             (selectionUpdated)="referencedSubstanceUpdated($event)"
             eventCategory="substancePropertyReferencedSub"
@@ -97,17 +94,22 @@
             <button
               mat-icon-button
               (click)="openPropertyParameter()"
-              matTooltip="Add parameter"
-              >
+              matTooltip="Add parameter">
               <mat-icon svgIcon="add_circle_outline"></mat-icon>
             </button>
+            @if (hasParameters) {
+              <button
+                mat-icon-button
+                (click)="openPropertyParameterForReuse()"
+                matTooltip="Reuse parameter">
+                <mat-icon svgIcon="outline-file_copy"></mat-icon>
+              </button>
+            }
           </h4>
           @if (property.parameters) {
             <mat-list>
               @for (parameter of property.parameters; track parameter; let index = $index) {
-                <div
-                  mat-list-item
-                  >
+                <div mat-list-item>
                   <button
                     mat-icon-button
                     (click)="deleteParameter(index)"
@@ -126,20 +128,18 @@
                         parameter.value.average !== null &&
                         parameter.value.average !== ''
                         ) {
-                        <span
-                          >
+                      <span>
                           &nbsp;- &nbsp;
                           {{ parameter.value.average }}
                           &nbsp;
                           {{ parameter.value.units }}
-                        </span>
+                      </span>
                       }
                       @if (
                         (parameter.value.low !== null && parameter.value.low !== '') ||
                         (parameter.value.high !== null && parameter.value.high !== '')
                         ) {
-                        <span
-                          >
+                        <span>
                           @if (
                             parameter.value.average == null ||
                             parameter.value.average === ''
@@ -153,24 +153,21 @@
                           @if (
                             parameter.value.high == null || parameter.value.high === ''
                             ) {
-                            <span
-                              >
+                            <span>
                               >
                             </span>
                           }
                           @if (
                             parameter.value.low == null || parameter.value.low === ''
                             ) {
-                            <span
-                              >
+                            <span>
                               <
                             </span>
                           }
                           @if (
                             parameter.value.low !== null && parameter.value.low !== ''
                             ) {
-                            <span
-                              >
+                            <span>
                               {{ parameter.value.low }}
                             </span>
                           }
@@ -180,16 +177,14 @@
                             parameter.value.high !== null &&
                             parameter.value.high !== ''
                             ) {
-                            <span
-                              >
+                            <span>
                               &nbsp;to&nbsp;
                             </span>
                           }
                           @if (
                             parameter.value.high !== null && parameter.value.high !== ''
                             ) {
-                            <span
-                              >
+                            <span>
                               {{ parameter.value.high }}
                             </span>
                           }
@@ -198,8 +193,7 @@
                             parameter.value.average == null ||
                             parameter.value.average === ''
                             ) {
-                            <span
-                              >
+                            <span>
                               &nbsp;
                               {{ parameter.value.units }}
                               &nbsp; (average)
@@ -211,8 +205,7 @@
                         parameter.value.average !== null &&
                         parameter.value.average !== ''
                         ) {
-                        <span
-                          >
+                        <span>
                           &nbsp; (average)
                         </span>
                       }
@@ -222,15 +215,13 @@
                         (parameter.value.highLimit !== null &&
                         parameter.value.highLimit !== '')
                         ) {
-                        <span
-                          >
+                        <span>
                           &nbsp;- &nbsp; [
                           @if (
                             parameter.value.highLimit == null ||
                             parameter.value.highLimit === ''
                             ) {
-                            <span
-                              >
+                            <span>
                               >
                             </span>
                           }
@@ -238,8 +229,7 @@
                             parameter.value.lowLimit == null ||
                             parameter.value.lowLimit === ''
                             ) {
-                            <span
-                              >
+                            <span>
                               <
                             </span>
                           }
@@ -247,8 +237,7 @@
                             parameter.value.lowLimit !== null &&
                             parameter.value.lowLimit !== ''
                             ) {
-                            <span
-                              >
+                            <span>
                               {{ parameter.value.lowLimit }}
                             </span>
                           }
@@ -258,8 +247,7 @@
                             parameter.value.highLimit !== null &&
                             parameter.value.highLimit !== ''
                             ) {
-                            <span
-                              >
+                            <span>
                               &nbsp;to&nbsp;
                             </span>
                           }
@@ -267,8 +255,7 @@
                             parameter.value.highLimit !== null &&
                             parameter.value.highLimit !== ''
                             ) {
-                            <span
-                              >
+                            <span>
                               {{ parameter.value.highLimit }}
                             </span>
                           }
@@ -286,8 +273,7 @@
                   <button
                     mat-icon-button
                     (click)="openPropertyParameter(parameter)"
-                    class="parameter-icon"
-                    >
+                    class="parameter-icon">
                     <mat-icon svgIcon="edit"></mat-icon>
                   </button>
                 </div>
@@ -305,9 +291,7 @@
       property.propertyType !== 'PROTEIN FEATURE' &&
       property.propertyType !== 'NUCLEIC ACID FEATURE'
       ) {
-      <div
-        class="amount-form-container"
-        >
+      <div class="amount-form-container">
         <div class="amount-title">Amount</div>
         <app-amount-form [substanceAmount]="property.value"></app-amount-form>
       </div>

@@ -871,6 +871,14 @@ var callback = function(){
     if(!JSDraw2.PT.Zr.iso)JSDraw2.PT.Zr.iso={};JSDraw2.PT.Zr.iso[97]=96.9109527350446;
     if(!JSDraw2.PT.Zr.iso)JSDraw2.PT.Zr.iso={};JSDraw2.PT.Zr.iso[86]=85.9164782175809;
     if(!JSDraw2.PT.Zr.iso)JSDraw2.PT.Zr.iso={};JSDraw2.PT.Zr.iso[87]=86.9148164469766;
+
+    // Use the real on-screen position so clicks stay correct inside scrolling containers
+    var utils = scil.Utils, originalGetOffset = utils.getOffset;
+    utils.getOffset = function (e, a) {
+        if (!e || !e.getBoundingClientRect) { return originalGetOffset.call(utils, e, a); }
+        var r = e.getBoundingClientRect(), s = utils.scrollOffset();
+        return a !== false ? new JSDraw2.Point(r.left, r.top) : new JSDraw2.Point(r.left + s.x, r.top + s.y);
+    };
     }
     
       if (

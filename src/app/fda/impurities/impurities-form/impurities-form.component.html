@@ -236,7 +236,7 @@
                   @if (configSettingsDisplay['dateTypeDate'] ||
                        (configSettingsDisplay['dateTypeDate'] === undefined && true)) {
                     <mat-form-field class="col-6-1">
-                      <mat-label>Date Type Date <span class="font10px">(mm/dd/yyyy)</span></mat-label>
+                      <mat-label> Date <span class="font10px">(mm/dd/yyyy)</span></mat-label>
                       <input matInput [matDatepicker]="pickerDateTypeDate" [(ngModel)]="dateTypeDate"
                         placeholder="(mm/dd/yyyy)" (dateChange)="changeDateTypeDate($event)" />
                       <mat-datepicker-toggle matSuffix [for]="pickerDateTypeDate"></mat-datepicker-toggle>

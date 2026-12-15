@@ -4,6 +4,7 @@ import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/materia
 import { Router } from '@angular/router';
 import { MatTabChangeEvent, MatTabsModule } from '@angular/material/tabs';
 import { ConfigService } from '@gsrs-core/config';
+import { SubstanceService } from '@gsrs-core/substance/substance.service';
 import { MatDividerModule } from '@angular/material/divider';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,10 +35,14 @@ export class SubstanceEditImportDialogComponent implements OnInit {
     private router: Router,
     private configService: ConfigService,
     public dialogRef: MatDialogRef<SubstanceEditImportDialogComponent>,
+    private substanceService: SubstanceService,
     private cdr: ChangeDetectorRef,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
-    this.urlImportEnabled = this.configService.configData.isPfdaVersion;
+    const incoming = this.configService.configData.isPfdaVersion;
+    if (typeof incoming === 'boolean') {
+      this.urlImportEnabled = incoming;
+    }
   }
 
   ngOnInit() {
@@ -68,6 +73,7 @@ export class SubstanceEditImportDialogComponent implements OnInit {
             this.loaded = true;
             this.record = response;
             this.message = '';
+            this.checkIds(read);
           }
         } else {
           this.message = 'Error: Invalid file format';
@@ -125,30 +131,6 @@ export class SubstanceEditImportDialogComponent implements OnInit {
     }
   }
 
-  // Is this method still used anywhere?
-  // useFile() {
-  //   if (!this.uploaded && this.pastedJSON) {
-  //     const read = JSON.parse(this.pastedJSON);
-  //     // If there is no substanceClass field in Substance JSON data
-  //     if (!read['substanceClass']) {
-  //       // if JSON data is from non-substance entity, read the json from the textbox
-  //       if (read['id']) {
-  //         this.loaded = true;
-  //         this.record = this.pastedJSON;
-  //         this.message = '';
-  //       } else {
-  //         this.message = 'Error: Invalid JSON format';
-  //         this.loaded = false;
-  //       }
-  //     } else {
-  //       this.loaded = true;
-  //       this.record = this.pastedJSON;
-  //       this.message = '';
-  //     }
-  //
-  //   }
-  // }
-
   checkLoaded() {
     this.loaded = true;
     try {
@@ -195,5 +177,36 @@ export class SubstanceEditImportDialogComponent implements OnInit {
       this.pastedUrl = '';
       this.filename = '';
     }
+  }
+
+  checkIds(subst: any) {
+    this.substanceService.checkSubstanceForDuplicateIds(subst).subscribe(results => {
+      const div = document.getElementById('replaceIdsDiv');
+      if (div !== null) {
+        const hasDuplicates = results != null && results.toString() === 'true';
+        div.style.visibility = hasDuplicates ? 'visible' : 'hidden';
+        const checkbox = document.getElementById('replaceIdsCheckbox') as HTMLInputElement;
+        if (checkbox !== null) {
+          checkbox.checked = false;
+        }
+      }
+    }, error => {
+      console.error('Failed to check substance for duplicate UUIDs', error);
+    });
+  }
+
+  resetIds(subst: any) {
+    this.loaded = false;
+    this.message = '';
+    this.substanceService.resetSubstanceIds(subst).subscribe(results => {
+      // The form consuming the dialog result expects serialized JSON.
+      this.record = typeof results === 'string' ? results : JSON.stringify(results);
+      this.dialogRef.close(this.record);
+    }, error => {
+      this.loaded = true;
+      this.message = 'Error resetting UUIDs. Please try again.';
+      console.error('Failed to reset substance UUIDs', error);
+      this.cdr.markForCheck();
+    });
   }
 }
