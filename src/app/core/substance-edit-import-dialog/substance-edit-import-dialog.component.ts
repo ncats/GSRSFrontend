@@ -219,6 +219,7 @@ export class SubstanceEditImportDialogComponent implements OnInit {
       this.loaded = true;
       this.message = 'Error resetting UUIDs. Please try again.';
       console.error('Failed to reset substance UUIDs', error);
+      this.cdr.markForCheck();
     });
   }
 }

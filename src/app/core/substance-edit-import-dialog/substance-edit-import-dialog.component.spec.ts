@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, Component, NO_ERRORS_SCHEMA } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -124,3 +125,51 @@ describe('SubstanceEditImportDialogComponent import', () => {
     expect(JSON.parse(dialogRef.close.mock.lastCall[0]).uuid).toBe('new-id');
   });
 });
+
+describe('SubstanceEditImportDialogComponent reset failure rendering', () => {
+  let resetResponse: Subject<object>;
+
+  beforeEach(async () => {
+    resetResponse = new Subject<object>();
+    await TestBed.configureTestingModule({
+      imports: [ ImportDialogHostComponent ],
+      schemas: [ NO_ERRORS_SCHEMA ],
+      providers: [
+        { provide: Router, useValue: {} },
+        { provide: ConfigService, useValue: { configData: {} } },
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        { provide: SubstanceService, useValue: { resetSubstanceIds: vi.fn().mockReturnValue(resetResponse), checkSubstanceForDuplicateIds: vi.fn() } },
+        { provide: MAT_DIALOG_DATA, useValue: {} }
+      ]
+    })
+    .compileComponents();
+  });
+
+  it('shows the error and re-enables Import when the UUID reset fails', () => {
+    // Hosted in a parent like the real dialog container, where OnPush skips the dialog unless it's marked.
+    const hostFixture = TestBed.createComponent(ImportDialogHostComponent);
+    hostFixture.detectChanges();
+    const dialogDebug = hostFixture.debugElement.query(By.directive(SubstanceEditImportDialogComponent));
+    const dialog = dialogDebug.componentInstance as SubstanceEditImportDialogComponent;
+    const importButton = () => Array.from(hostFixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find(button => button.textContent.trim() === 'Import');
+
+    // A click marks the dialog dirty, so the disabled state renders like it does in the app.
+    dialog.resetIds({ substanceClass: 'chemical', uuid: 'existing-id' });
+    dialogDebug.injector.get(ChangeDetectorRef).markForCheck();
+    hostFixture.detectChanges();
+    expect(importButton().disabled).toBe(true);
+
+    resetResponse.error(new Error('server unavailable'));
+    hostFixture.detectChanges();
+
+    expect(hostFixture.nativeElement.textContent).toContain('Error resetting UUIDs');
+    expect(importButton().disabled).toBe(false);
+  });
+});
+
+@Component({
+  template: '<app-substance-edit-import-dialog></app-substance-edit-import-dialog>',
+  imports: [ SubstanceEditImportDialogComponent ]
+})
+class ImportDialogHostComponent {}
