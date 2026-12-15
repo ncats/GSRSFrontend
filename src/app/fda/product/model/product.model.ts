@@ -110,6 +110,8 @@ export interface ProductApplication {
   id?: number;
   applicationType?: string;
   applicationNumber?: string;
+  relationship?: string;
+  url?: string;
   createdBy?: string;
   createDate?: number;
   modifiedBy?: string;

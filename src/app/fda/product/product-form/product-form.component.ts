@@ -160,15 +160,26 @@ export class ProductFormComponent implements OnInit, AfterViewInit, OnDestroy {
             this.gaService.sendPageView(`Import Product`);
             this.titleService.setTitle(`Register New Product from Import`);
             this.title = 'Register New Product from Import';
+
             const record = window.history.state.record;
             const response = JSON.parse(record);
             if (response) {
               this.scrub(response);
+
               this.productService.loadProduct(response);
+
               this.product = this.productService.product;
               if (this.product.productProvenances == null) {
                 this.product.productProvenances = [];
               }
+
+              this.product.productProvenances.forEach(provenance => {
+                if (provenance.productApplications == null) {
+                  provenance.productApplications = [];
+                }
+              });
+
+              // Load Date Fields on the Date Component
               this.loadDateFields();
 
               this.loadingService.setLoading(false);

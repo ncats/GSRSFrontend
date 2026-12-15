@@ -9,12 +9,12 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-    selector: 'app-substance-edit-import-dialog',
-    templateUrl: './substance-edit-import-dialog.component.html',
-    styleUrls: ['./substance-edit-import-dialog.component.scss'],
-    standalone: true,
-    imports: [CommonModule, MatDialogModule, MatDividerModule, MatTabsModule, FormsModule, MatButtonModule],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'app-substance-edit-import-dialog',
+  templateUrl: './substance-edit-import-dialog.component.html',
+  styleUrls: ['./substance-edit-import-dialog.component.scss'],
+  standalone: true,
+  imports: [CommonModule, MatDialogModule, MatDividerModule, MatTabsModule, FormsModule, MatButtonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubstanceEditImportDialogComponent implements OnInit {
   public json: any;
@@ -84,16 +84,18 @@ export class SubstanceEditImportDialogComponent implements OnInit {
       // Nothing
       this.dialogRef.close(this.record);
     } else if (this.currentTab === 1) {
-      const read = JSON.parse(this.pastedJSON);
-      if (!read['substanceClass']) {
+      try {
+        JSON.parse(this.pastedJSON);
+      } catch (_e) {
         this.message = 'Error: Invalid JSON format';
         this.loaded = false;
-      } else {
-        this.loaded = true;
-        this.record = this.pastedJSON;
-        this.message = '';
-        this.dialogRef.close(this.record);
+        return;
       }
+
+      this.loaded = true;
+      this.record = this.pastedJSON;
+      this.message = '';
+      this.dialogRef.close(this.record);
     } else if (this.currentTab === 2) {
       fetch(`/reverse-proxy?url=${this.pastedUrl}`).then(r => {
         if (r.status !== 200) {
