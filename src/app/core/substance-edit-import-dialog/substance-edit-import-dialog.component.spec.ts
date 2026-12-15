@@ -1,13 +1,16 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { ConfigService } from '@gsrs-core/config';
+import { SubstanceService } from '@gsrs-core/substance/substance.service';
+import { vi } from 'vitest';
+
 import { SubstanceEditImportDialogComponent } from './substance-edit-import-dialog.component';
 
-describe('SubstanceEditImportDialogComponent import', () => {
+describe('SubstanceEditImportDialogComponent', () => {
   let component: SubstanceEditImportDialogComponent;
-  let dialogRef: any;
-  let service: any;
-  let checkbox: HTMLInputElement;
-  let resetResponse: Subject<object>;
-  const original = { substanceClass: 'chemical', uuid: 'existing-id' };
   let fixture: ComponentFixture<SubstanceEditImportDialogComponent>;
 
   beforeEach(async () => {
@@ -19,6 +22,7 @@ describe('SubstanceEditImportDialogComponent import', () => {
         // constructor reads configService.configData.isPfdaVersion directly.
         { provide: ConfigService, useValue: { configData: {} } },
         { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        { provide: SubstanceService, useValue: { resetSubstanceIds: vi.fn(), checkSubstanceForDuplicateIds: vi.fn() } },
         { provide: MAT_DIALOG_DATA, useValue: {} }
       ]
     })
@@ -26,17 +30,36 @@ describe('SubstanceEditImportDialogComponent import', () => {
   });
 
   beforeEach(() => {
+    fixture = TestBed.createComponent(SubstanceEditImportDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+describe('SubstanceEditImportDialogComponent import', () => {
+  let component: SubstanceEditImportDialogComponent;
+  let dialogRef: { close: ReturnType<typeof vi.fn> };
+  let service: { resetSubstanceIds: ReturnType<typeof vi.fn> };
+  let checkbox: HTMLInputElement;
+  let resetResponse: Subject<object>;
+  const original = { substanceClass: 'chemical', uuid: 'existing-id' };
+
+  beforeEach(() => {
     resetResponse = new Subject<object>();
-    dialogRef = { close: jasmine.createSpy('close') };
-    service = {
-      resetSubstanceIds: jasmine.createSpy('resetSubstanceIds').and.returnValue(resetResponse)
-    };
+    dialogRef = { close: vi.fn() };
+    service = { resetSubstanceIds: vi.fn().mockReturnValue(resetResponse) };
+    const cdr = { markForCheck: vi.fn() } as unknown as ChangeDetectorRef;
     component = new SubstanceEditImportDialogComponent(
       null, { configData: { isPfdaVersion: false } } as any,
-      dialogRef, null, service
+      dialogRef as any, service as any, cdr, {}
     );
     component.record = JSON.stringify(original);
     component.loaded = true;
+    // importSubstance() reads the checkbox from the document by id.
     checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.id = 'replaceIdsCheckbox';
@@ -65,7 +88,7 @@ describe('SubstanceEditImportDialogComponent import', () => {
     resetResponse.next(cleaned);
 
     expect(dialogRef.close).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(dialogRef.close.calls.mostRecent().args[0])).toEqual(cleaned);
+    expect(JSON.parse(dialogRef.close.mock.lastCall[0])).toEqual(cleaned);
   });
 
   it('keeps the dialog and uploaded JSON available after a reset failure', () => {
@@ -98,6 +121,6 @@ describe('SubstanceEditImportDialogComponent import', () => {
     expect(dialogRef.close).not.toHaveBeenCalled();
     resetResponse.next({ ...original, uuid: 'new-id' });
     expect(dialogRef.close).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(dialogRef.close.calls.mostRecent().args[0]).uuid).toBe('new-id');
+    expect(JSON.parse(dialogRef.close.mock.lastCall[0]).uuid).toBe('new-id');
   });
 });

@@ -30,7 +30,7 @@ describe('PropertyFormComponent', () => {
         { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(null) }) } },
         { provide: UtilsService, useValue: { getBuildInfo: () => of({}), handleMatSidenavOpen: () => null, handleMatSidenavClose: () => null } },
         { provide: OverlayContainer, useValue: { getContainerElement: () => document.createElement('div') } },
-        { provide: SubstanceFormService, useValue: { getStoredRelated: () => null } },
+        { provide: SubstanceFormService, useValue: { getStoredRelated: () => null, substance: of({ properties: [] }) } },
         // also injected by the real, standalone app-cv-input/app-domain-references/app-substance-selector
         // children this component's template now renders for real.
         { provide: DataDictionaryService, useValue: { getDictionaryRow: () => ({ fieldName: 'test', CVDomain: 'test' }) } },
