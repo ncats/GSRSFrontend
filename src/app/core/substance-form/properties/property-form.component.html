@@ -86,30 +86,26 @@
         </app-access-manager>
       </div>
     </div>
-    <div class="form-row" class="parameters" *ngIf="!property.$$deletedCode">
-      <div>
-        <h4 class="parameters-title">
-          Parameters
-          <button
-            mat-icon-button
-            (click)="openPropertyParameter()"
-            matTooltip="Add parameter">
-           <mat-icon svgIcon="add_circle_outline"></mat-icon>
-          </button>
-          @if(hasParameters) {
-          <button
-            mat-icon-button
-            (click)="openPropertyParameterForReuse()"
-            matTooltip="Reuse parameter">
-            <mat-icon svgIcon="outline-file_copy"
-            ></mat-icon>
-          </button>
-        }
-        </h4> 
-        @if(property.parameters) {
-        <mat-list > 
-          <div mat-list-item>
-
+    @if (!property.$$deletedCode) {
+      <div class="form-row" class="parameters">
+        <div>
+          <h4 class="parameters-title">
+            Parameters
+            <button
+              mat-icon-button
+              (click)="openPropertyParameter()"
+              matTooltip="Add parameter">
+              <mat-icon svgIcon="add_circle_outline"></mat-icon>
+            </button>
+            @if (hasParameters) {
+              <button
+                mat-icon-button
+                (click)="openPropertyParameterForReuse()"
+                matTooltip="Reuse parameter">
+                <mat-icon svgIcon="outline-file_copy"></mat-icon>
+              </button>
+            }
+          </h4>
           @if (property.parameters) {
             <mat-list>
               @for (parameter of property.parameters; track parameter; let index = $index) {
@@ -285,9 +281,9 @@
             </mat-list>
           }
         </div>
-</mat-list>
- }
-
+      </div>
+    }
+  </div>
 </div>
 @if (!property.$$deletedCode) {
   <div>
@@ -311,4 +307,3 @@
     <app-audit-info [source]="property"></app-audit-info>
   </div>
 }
-</div>
