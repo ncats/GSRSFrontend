@@ -194,9 +194,6 @@ export class SubstanceEditImportDialogComponent implements OnInit {
 
   checkIds(subst: any) {
     this.substanceService.checkSubstanceForDuplicateIds(subst).subscribe(results => {
-      
-      console.log(`result of checkSubstanceForDuplicateIds: ${results}`);
-
       const div = document.getElementById('replaceIdsDiv');
       if (div !== null) {
         const hasDuplicates = results != null && results.toString() === 'true';
@@ -207,7 +204,7 @@ export class SubstanceEditImportDialogComponent implements OnInit {
         }
       }
     }, error => {
-      console.log(`error checking UUIDs: ${error}`);
+      console.error('Failed to check substance for duplicate UUIDs', error);
     });
   }
 
@@ -221,7 +218,7 @@ export class SubstanceEditImportDialogComponent implements OnInit {
     }, error => {
       this.loaded = true;
       this.message = 'Error resetting UUIDs. Please try again.';
-      console.log(`error reseting UUIDs: ${error}`);
+      console.error('Failed to reset substance UUIDs', error);
     });
   }
 }

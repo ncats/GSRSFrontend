@@ -37,7 +37,6 @@ export class PropertyParameterReuseDialog implements OnInit, OnDestroy {
   ngOnInit() {
     this.parametersForReuse = [];
     this.assignParametersForReuse();
-    console.log(`in ongOnIit, parametersForReuse.len: ${this.parametersForReuse.length}`);
   }
   
   @Input()
@@ -63,7 +62,6 @@ export class PropertyParameterReuseDialog implements OnInit, OnDestroy {
   assignParametersForReuse(): void {
     this.substance.properties?.forEach(pr => {
       pr.parameters?.forEach(p => {
-        console.log(`in assignParametersForReuse looking at p ${JSON.stringify(p)}`);
         const isNumeric = p.value?.average !== undefined || p.value?.units !== undefined;
         const isNonNumeric = p.value?.nonNumericValue !== undefined;
 
@@ -99,7 +97,6 @@ export class PropertyParameterReuseDialog implements OnInit, OnDestroy {
         });
 
         if (!exists) {
-          console.log('adding one parameter to parametersForReuse');
           this.parametersForReuse.push(p);
         }
       });

@@ -375,7 +375,6 @@ export class ImportSummaryComponent implements OnInit {
       }
 
     }, error => {
-      console.log("failure detected in doAction");
       this.message = "Error: failed to " + this.displayAction + " record";
       this.loadingService.setLoading(false);
       this.dialogRef =  this.dialog.open(this.infoDialog,
@@ -420,9 +419,6 @@ export class ImportSummaryComponent implements OnInit {
       this.dialogRef =  this.dialog.open(this.infoDialog,
         {data: {'message': 'Error: failed to', 'action': this.displayAction},
       width: '600px'});
-       const dialogSubscription = this.dialogRef.afterClosed().subscribe(response => {
-
-       });
     });
   }
 
