@@ -61,6 +61,7 @@ export class PropertyFormComponent implements OnInit, OnDestroy {
       this.hasParameters = ( substance.properties != null) && substance.properties.some(pr=>{
         return pr.parameters && pr.parameters.length >0
       });
+      this.cdr.markForCheck();
     });
     this.subscriptions.push(substanceSubscription);
 }
