@@ -150,6 +150,10 @@ export class SubstanceSummaryCardComponent implements OnInit {
   get canUpdate(): boolean {
     return this.authService.hasPrivilege('Edit');
   }
+  // Saved lists are per user and open to any logged-in user, query users included.
+  get isLoggedIn(): boolean {
+    return !!this.authService.authState();
+  }
 
   ngOnInit() {
     this.overlayContainer = this.overlayContainerService.getContainerElement();
