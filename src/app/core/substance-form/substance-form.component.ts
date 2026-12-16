@@ -32,6 +32,7 @@ import { chain as lodashChain } from 'lodash';
 import lodashRemove from 'lodash/remove';
 import {Title} from '@angular/platform-browser';
 import {AuthService} from '@gsrs-core/auth';
+import { autoDraftKey, readOwnDrafts } from '@gsrs-core/substance-form/substance-drafts/draft-storage';
 import {take, map, filter} from 'rxjs/operators';
 import {MatExpansionPanel} from '@angular/material/expansion';
 import {SubmitSuccessDialogComponent} from './submit-success-dialog/submit-success-dialog.component';
@@ -314,20 +315,7 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
         }
       }
 
-      let keys = Object.keys(localStorage);
-      let i = keys.length;
-      this.draftCount = 0;
-      this.drafts = [];
-
-      while (i--) {
-        if (keys[i].startsWith('gsrs-draft-')) {
-          const entry = JSON.parse(localStorage.getItem(keys[i]));
-          entry.key = keys[i];
-          this.draftCount++;
-          this.drafts.push(entry);
-
-        }
-      }
+      this.getDrafts();
     });
   }
 
@@ -616,20 +604,8 @@ export class SubstanceFormComponent implements OnInit, AfterViewInit, AfterViewC
   }
 
   getDrafts() {
-    let keys = Object.keys(localStorage);
-    let i = keys.length;
-    this.drafts = [];
-    let temp = 0;
-    while (i--) {
-      if (keys[i].startsWith('gsrs-draft-')) {
-        const entry = JSON.parse(localStorage.getItem(keys[i]));
-        entry.key = keys[i];
-        temp++;
-        this.drafts.push(entry);
-
-      }
-    }
-    this.draftCount = temp;
+    this.drafts = readOwnDrafts(this.authService.getUser());
+    this.draftCount = this.drafts.length;
   }
 
   loadNameFromUrl(): void {
@@ -1647,13 +1623,15 @@ window.location.reload();
         'name': primary,
         'substance': json,
         'auto': false,
-        'file': file
+        'file': file,
+        'user': this.authService.getUser()
       }
 
       localStorage.setItem(file, JSON.stringify(draft));
       this.draftCount++;
 
     } else {
+      const user = this.authService.getUser();
       this.getDrafts();
       let autos = this.drafts.filter(opt => {
         return opt.auto;
@@ -1663,13 +1641,13 @@ window.location.reload();
       let auto3 = null;
       this.drafts.forEach(draft => {
         if (draft.auto) {
-          if (draft.file === 'gsrs-draft-auto1') {
+          if (draft.file === autoDraftKey(1, user)) {
             auto1 = draft;
           }
-          if (draft.file === 'gsrs-draft-auto2') {
+          if (draft.file === autoDraftKey(2, user)) {
             auto2 = draft;
           }
-          if (draft.file === 'gsrs-draft-auto3') {
+          if (draft.file === autoDraftKey(3, user)) {
             auto3 = draft;
           }
         }
@@ -1677,24 +1655,24 @@ window.location.reload();
       let file = 'gsrs-draft-auto';
 
       if (!auto1) {
-        file = 'gsrs-draft-auto1';
+        file = autoDraftKey(1, user);
         this.draftCount++;
 
       } else if (!auto2) {
-        file = 'gsrs-draft-auto2';
+        file = autoDraftKey(2, user);
         this.draftCount++;
 
       } else if (!auto3) {
-        file = 'gsrs-draft-auto3';
+        file = autoDraftKey(3, user);
         this.draftCount++;
 
       } else {
         if (auto1.date < auto2.date && auto1.date < auto3.date) {
-          file = 'gsrs-draft-auto1';
+          file = autoDraftKey(1, user);
         } else if (auto2.date < auto1.date && auto2.date < auto3.date) {
-          file = 'gsrs-draft-auto2';
+          file = autoDraftKey(2, user);
         } else {
-          file = 'gsrs-draft-auto3';
+          file = autoDraftKey(3, user);
         }
       }
 
@@ -1705,7 +1683,8 @@ window.location.reload();
         'name': primary,
         'substance': json,
         'auto': true,
-        'file': file
+        'file': file,
+        'user': this.authService.getUser()
       }
 
       localStorage.setItem(file, JSON.stringify(draft));
