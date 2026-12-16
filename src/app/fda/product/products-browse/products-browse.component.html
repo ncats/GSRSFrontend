@@ -640,6 +640,7 @@
                 </div>
                 <!-- ***** BUTTONS END ***** -->
               </div> <!-- class=divflex-->
+
               <!-- GROUP BY PROVENANCE BEGIN -->
               <mat-tab-group class="margintop15px" (selectedTabChange)="tabSelectedUpdated($event)">
                 <!-- ######################################################################## -->
@@ -654,6 +655,7 @@
                     </span>
                   </ng-template>
                   <!-- Product Provenance TAB Begin -->
+
                   <!-- INSIDE TAB MAT-CARD BEGIN -->
                   <div class="row margintop10px">
                     <div class="row-property">
@@ -839,11 +841,21 @@
                         Product Applications:
                       </div>
                       <div class="row-property-value">
-                        @for (prodApplication of prodProv.productApplications; track prodApplication; let i = $index) {
-                          {{ prodApplication.applicationType }}
-                          &nbsp;
-                          {{ prodApplication.applicationNumber }}
-                          <br>
+                        @for (prodApplication of prodProv.productApplications; track prodApplication; let i = $index;
+                        let isLast = $last) {
+                        <!-- Go to Browse Application page -->
+                        @if (prodApplication.applicationType && prodApplication.applicationNumber) {
+                        <a [routerLink]="['/browse-applications']"
+                          [queryParams]="{ search: getApplicationSearch(prodApplication) }" target="_blank"
+                          matTooltip="Go to Application record">
+                          {{ prodApplication.applicationType }}&nbsp;{{ prodApplication.applicationNumber }}
+                        </a>
+                        } @else {
+                        <span>{{ prodApplication.applicationType }}&nbsp;{{ prodApplication.applicationNumber }}</span>
+                        }
+                        @if (!isLast) {
+                        <br>
+                        }
                         }
                       </div>
                     </div>
@@ -1095,41 +1107,12 @@
                                   <span class="font11px">
                                     <b>
                                       {{ prodIngred._ingredientStrengthDisplay }}
-                                      <!--
-                                                                                    {{ prodIngred.originalNumeratorNumber }}&nbsp;{{
-                                                                                    prodIngred.originalNumeratorUnit
-                                                                                    }} per
-                                                                                    {{ prodIngred.originalDenominatorNumber }}
-                                                                                    {{ prodIngred.originalDenominatorUnit }}
-                                                                                    -->
                                     </b>
                                   </span>
                                 </span>
                                 }
                               </div>
-                              <!--
-                                                                          <span *ngIf="prodIngred.originalNumeratorNumber">
-                                                                            <span class="font11px">Numerator:
-                                                                              <b>{{ prodIngred.originalNumeratorNumber }}&nbsp;{{
-                                                                                prodIngred.originalNumeratorUnit
-                                                                                }}
-                                                                              </b>
-                                                                            </span>
-                                                                          </span>
-                                                                          -->
-                              <!-- Original Denominator -->
-                              <!--
-                                                                          <div class="marginleft5px">
-                                                                            <span *ngIf="prodIngred.originalDenominatorNumber">
-                                                                              <span class="font11px">&nbsp;&nbsp;Denominator:
-                                                                                <b>{{ prodIngred.originalDenominatorNumber }}&nbsp;{{
-                                                                                  prodIngred.originalDenominatorUnit
-                                                                                  }}
-                                                                                </b>
-                                                                              </span>
-                                                                            </span>
-                                                                          </div>
-                                                                          -->
+
                             </div> <!-- divflex -->
                             <!-- Display Ingredient Type -->
                             @if (prodIngred.ingredientType) {
@@ -1199,12 +1182,7 @@
     </div>
     } @else {
     <!-- No Product Found. -->
-    <!--
-                                                <div class="padleft10px colorred">
-                                                  <br>
-                                                    No Product records found. Please Reindex to see the Product records here.
-                                                  </div>
-                                                  -->
+
     } <!-- class=cards -->
     </div> <!-- [ngClass]=view -->
 

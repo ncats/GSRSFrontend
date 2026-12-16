@@ -26,10 +26,10 @@ import { Product, ProductIngredient } from '../model/product.model';
 import jp from 'jsonpath';
 
 @Component({
-    selector: 'app-product-details-base',
-    template: '',
-    styleUrls: ['./product-details-base.component.scss'],
-    standalone: true
+  selector: 'app-product-details-base',
+  template: '',
+  styleUrls: ['./product-details-base.component.scss'],
+  standalone: true
 })
 export class ProductDetailsBaseComponent implements OnInit, AfterViewInit, OnDestroy {
 
@@ -495,6 +495,21 @@ export class ProductDetailsBaseComponent implements OnInit, AfterViewInit, OnDes
       this.overlayContainer.style.zIndex = null;
       subscription.unsubscribe();
     });
+  }
+
+  private escapeRegex(value: string): string {
+    return String(value ?? '').replace(/[.*+?^${}()|[\]\\"]/g, '\\$&');
+  }
+
+  getApplicationSearch(app: { applicationType?: string; applicationNumber?: string }): string {
+    const parts: string[] = [];
+    if (app?.applicationType) {
+      parts.push(`root_appType:"^${this.escapeRegex(app.applicationType)}$"`);
+    }
+    if (app?.applicationNumber) {
+      parts.push(`root_appNumber:"^${this.escapeRegex(app.applicationNumber)}$"`);
+    }
+    return parts.join(' AND ');
   }
 
   private handleSubstanceRetrivalError() {
