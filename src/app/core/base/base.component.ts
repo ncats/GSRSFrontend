@@ -179,6 +179,10 @@ export class BaseComponent implements OnInit, OnDestroy {
     return this.authService.hasPrivilege('Manage CVs');
   }
 
+  get canManageDrafts(): boolean {
+    return this.authService.hasPrivilege('Create') || this.authService.hasPrivilege('Edit');
+  }
+
   get canRegister(): boolean {
     return this.authService.hasPrivilege('Edit');
   }

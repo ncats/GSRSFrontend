@@ -373,9 +373,11 @@
               <a mat-menu-item (click)="viewLists()">
                 <span>User Saved Lists</span>
               </a>
-              <a mat-menu-item (click)="viewDrafts()">
-                <span>Saved Edit Drafts</span>
-              </a>
+              @if (canManageDrafts) {
+                <a mat-menu-item (click)="viewDrafts()">
+                  <span>Saved Edit Drafts</span>
+                </a>
+              }
               @if (canUserImportData && !canConfigureSystem) {
                 <a routerLink="/admin/import" mat-menu-item>
                   <span>Import Data</span>

@@ -53,6 +53,11 @@ export class UserProfileComponent implements OnInit {
 
   ) { }
 
+  // Live getter so the template tracks the privilege signal under OnPush.
+  get canManageDrafts(): boolean {
+    return this.authService.hasPrivilege('Create') || this.authService.hasPrivilege('Edit');
+  }
+
   ngOnInit() {
     this.showChangeUserPasswordButton = this.configService.configData?.userProfile?.showChangeUserPasswordButton;
     if (!this.showChangeUserPasswordButton && this.showChangeUserPasswordButton===false) {

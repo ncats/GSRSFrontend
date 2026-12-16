@@ -16,6 +16,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { AuthService } from '@gsrs-core/auth';
+import { readOwnDrafts, SubstanceDraft } from './draft-storage';
+
+export type { SubstanceDraft } from './draft-storage';
 
 enum SubmissionStatus {
   NONE,
@@ -80,7 +84,8 @@ export class SubstanceDraftsComponent implements OnInit {
     private sanitizer: DomSanitizer,
     private router: Router,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private authService: AuthService
   ) {
     this.view = data.view || null;
     this.data = data;
@@ -411,20 +416,10 @@ export class SubstanceDraftsComponent implements OnInit {
   }
 
   fetchDrafts() {
-
-     this.values = [];
-      let keys = Object.keys(localStorage);
-      let i = keys.length;
-
-      while ( i-- ) {
-        if (keys[i].startsWith('gsrs-draft-')){
-          const entry = JSON.parse(localStorage.getItem(keys[i]));
-          entry.key = keys[i];
-          entry.fromNow = moment(entry.date).fromNow();
-          this.values.push( entry );
-
-        }
-      }
+      this.values = readOwnDrafts(this.authService.getUser());
+      this.values.forEach(entry => {
+        entry.fromNow = moment(entry.date).fromNow();
+      });
       this.filtered = this.values.sort((a, b) => {
         return b.date - a.date;
       });
@@ -453,7 +448,8 @@ export class SubstanceDraftsComponent implements OnInit {
       'date': time,
       'type': type,
       'name': primary,
-      'substance': this.json
+      'substance': this.json,
+      'user': this.authService.getUser()
     }
 
    localStorage.setItem(file, JSON.stringify(draft));
@@ -471,19 +467,4 @@ export class SubstanceDraftsComponent implements OnInit {
 
   public readonly SubmissionStatus = SubmissionStatus
   public readonly FormState = FormState
-}
-
-
-
-
-export interface SubstanceDraft {
-  key: string;
-  uuid: any;
-  date: string;
-  type: string;
-  name?: string;
-  substance: any;
-  auto?: boolean;
-  file?: any;
-  fromNow?: string;
 }
