@@ -30,7 +30,7 @@ describe('SubstanceSummaryCardComponent', () => {
       providers: [
         { provide: UtilsService, useValue: { getBuildInfo: () => of({}), handleMatSidenavOpen: () => null, handleMatSidenavClose: () => null, getStructureImgUrl: () => '' } },
         { provide: GoogleAnalyticsService, useValue: { sendPageView: () => null, sendEvent: () => null, sendException: () => null } },
-        { provide: AuthService, useValue: { getAuth: () => of(null), checkAuth: () => of(null), canEditData: () => Promise.resolve(false), hasSpecificPrivilege: () => Promise.resolve(false), hasPrivilege: () => false, getUser: () => null, logout: () => {} } },
+        { provide: AuthService, useValue: { getAuth: () => of(null), checkAuth: () => of(null), canEditData: () => Promise.resolve(false), hasSpecificPrivilege: () => Promise.resolve(false), hasPrivilege: () => false, authState: () => null, getUser: () => null, logout: () => {} } },
         { provide: SubstanceService, useValue: { getHierarchy: () => of([]) } },
         { provide: StructureService, useValue: {} },
         { provide: ComponentFactoryResolver, useValue: {} },

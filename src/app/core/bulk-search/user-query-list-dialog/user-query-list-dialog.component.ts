@@ -395,7 +395,9 @@ export class UserQueryListDialogComponent implements OnInit {
     this.viewCreated = false;
     this.message = '';
     this.activeName = draft;
-    this.bulkSearchService.getSingleBulkSearchList(draft, this.setUser).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+    // Own lists must use the current-user endpoint; the per-user one requires Manage Users.
+    const user = this.setUser !== this.identifier ? this.setUser : null;
+    this.bulkSearchService.getSingleBulkSearchList(draft, user).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
       this.active = result;
       this.filtered = JSON.parse(JSON.stringify(result.lists)).slice(0, 10);
       this.pagesize = 10;

@@ -260,9 +260,9 @@ export class SubstancesBrowseComponent implements OnInit, AfterViewInit, OnDestr
     return this.authService.hasPrivilege('Restore Previous Versions');
   }
 
-  // Derived purely from canUpdate, no side effects, so a live getter is safe here too.
+  // Saved lists are per user and open to any logged-in user, query users included.
   get showUserLists(): boolean {
-    return this.canUpdate;
+    return this.isLoggedIn;
   }
 
   @HostListener('window:popstate', ['$event'])
