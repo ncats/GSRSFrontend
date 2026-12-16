@@ -439,6 +439,7 @@
                         prodName of prodProv.productNames; track
                         prodName; let prodNameIndex = $index) {
                         <div class="marginbottom10px">
+
                           <!-- Delete Button -->
                           <div class="divflexend margintopneg10px">
                             <div class="middle-fill"></div>
@@ -453,6 +454,7 @@
                               <mat-icon>delete_forever</mat-icon>
                             </button>
                           </div>
+
                           <fieldset class="border marginbottom10px">
                             <legend class="border">
                               Product Name&nbsp;<b>{{ prodNameIndex + 1 }}</b>&nbsp;&nbsp;
@@ -624,28 +626,18 @@
                           </button>
                         </mat-panel-title>
                       </mat-expansion-panel-header>
-                      <!-- Codes Loop -->
+
+                      <!-- Application Loop -->
                       @if (prodProv.productApplications.length > 0) {
                       <div>
                         @for (
                         prodApplication of prodProv.productApplications; track
                         prodApplication; let prodApplicationIndex = $index) {
-                        <div class="marginbottom15px">
-                          <div class="divflexrow">
-                            <div class="form-row">
-                              <app-cv-input class="col-2-1" domain="APPLICATION_TYPE" title="Application Type"
-                                name="applicationType" [model]="prodApplication.applicationType" (valueChange)="
-                                  prodApplication.applicationType = $event
-                                ">
-                              </app-cv-input>
-                              
-                              <mat-form-field class="col-2-1">
-                                <mat-label>Application Number</mat-label>
-                                <input matInput [(ngModel)]="prodApplication.applicationNumber"
-                                  name="productApplicationNumber" />
-                              </mat-form-field>
-                            </div>
-                            
+                        <div class="marginbottom10px">
+
+                          <!-- Delete Button -->
+                          <div class="divflexend margintopneg10px">
+                            <div class="middle-fill"></div>
                             <button mat-icon-button color="primary" (click)="
                                 confirmDeleteProductApplicationInProv(
                                   prodProvIndex,
@@ -656,13 +648,46 @@
                               }}">
                               <mat-icon>delete_forever</mat-icon>
                             </button>
-                            
-                            <br />
                           </div>
+
+                          <fieldset class="border marginbottom10px">
+                            <legend class="border">
+                              Product Application {{ prodApplicationIndex + 1 }}
+                            </legend>
+
+                            <div class="form-row">
+                              <app-cv-input class="col-3-1" domain="APPLICATION_TYPE" title="Application Type"
+                                name="applicationType" [model]="prodApplication.applicationType" (valueChange)="
+                                  prodApplication.applicationType = $event
+                                ">
+                              </app-cv-input>
+
+                              <mat-form-field class="col-3-1">
+                                <mat-label>Application Number</mat-label>
+                                <input matInput [(ngModel)]="prodApplication.applicationNumber"
+                                  name="productApplicationNumber" />
+                              </mat-form-field>
+
+                              <mat-form-field class="col-3-1">
+                                <mat-label>Relationship</mat-label>
+                                <input matInput [(ngModel)]="prodApplication.relationship" name="relationship" />
+                              </mat-form-field>
+                            </div>
+
+                            <div class="form-row">
+                              <mat-form-field class="col-1-1">
+                                <mat-label>Url</mat-label>
+                                <input matInput [(ngModel)]="prodApplication.url" name="url" />
+                              </mat-form-field>
+                            </div>
+
+                          </fieldset>
+
                         </div>
                         }
                       </div>
-                      }
+                      } <!-- for Application -->
+
                       <!-- *ngIf Product Application length > 0 -->
                     </mat-expansion-panel>
                     <!-- Product APPLICATION End -->
@@ -872,6 +897,7 @@
                       <!-- Company loop -->
                     </mat-expansion-panel>
                     <!-- Product COMPANY End -->
+
                     <!-- Product DOCUMENTATION IDs Begin -->
                     <br />
                     <mat-expansion-panel [expanded]="true">
@@ -952,6 +978,7 @@
                       <!-- Product Documentation loop -->
                     </mat-expansion-panel>
                     <!-- Product DOCUMENTATION IDs End -->
+
                     <!-- Product INDICATION Begin -->
                     <br />
                     <mat-expansion-panel [expanded]="true">
@@ -1048,6 +1075,7 @@
                 <!-- For LOOP Product PROVENANCE -->
               </mat-expansion-panel>
               <!-- Product PROVENANCE End -->
+
               <!-- Manufacture Item -->
               <mat-expansion-panel [expanded]="true">
                 <mat-expansion-panel-header>

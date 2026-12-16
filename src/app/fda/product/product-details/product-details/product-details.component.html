@@ -1414,7 +1414,7 @@
             </div>
             <!-- Product CODE END -->
 
-             <!-- Product APPLICATION BEGIN -->
+            <!-- Product APPLICATION BEGIN -->
             <div class="details-container margintop30px">
               <mat-card class="bordergray">
                 <mat-card-title class="title2 font14px colorblack">
@@ -1427,16 +1427,36 @@
                       <thead>
                         <tr>
                           <th>#</th>
-                          <th>Application Type</th>
-                          <th>Application Number</th>
+                          <th width="250px">Application Type and Application Number</th>
+                          <th>Relationship</th>
+                          <th>Url</th>
                         </tr>
                       </thead>
                       <tbody>
                         @for (prodApplication of x.productApplications; track prodApplication; let i = $index) {
                         <tr>
                           <td>{{i + 1}}</td>
-                          <td>{{ prodApplication.applicationType }}</td>
-                          <td>{{ prodApplication.applicationNumber }}</td>
+                          <td>
+                            @if (prodApplication.applicationType && prodApplication.applicationNumber) {
+                            <a [routerLink]="['/browse-applications']"
+                              [queryParams]="{ search: getApplicationSearch(prodApplication) }" target="_blank"
+                              matTooltip="Go to Application record">
+                              {{ prodApplication.applicationType }}&nbsp;{{ prodApplication.applicationNumber }}
+                            </a>
+                            } @else {
+                            <span>{{ prodApplication.applicationType }}&nbsp;{{ prodApplication.applicationNumber
+                              }}
+                            </span>
+                            }
+                          </td>
+                          <td>{{ prodApplication.relationship }}</td>
+                          <td>
+                            @if (prodApplication.url) {
+                            <a [href]="prodApplication.url" target="_blank">
+                              {{ prodApplication.url }}
+                            </a>
+                            }
+                          </td>
                         </tr>
                         }
                       </tbody>

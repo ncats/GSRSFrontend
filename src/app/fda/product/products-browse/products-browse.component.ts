@@ -57,35 +57,35 @@ import { productSearchSortValues } from './product-search-sort-values';
 import jp from 'jsonpath';
 
 @Component({
-    selector: 'app-products-browse',
-    templateUrl: './products-browse.component.html',
-    styleUrls: ['./products-browse.component.scss'],
-    standalone: true,
-    imports: [
-      CommonModule,
-      FormsModule,
-      RouterModule,
-      MatButtonModule,
-      MatButtonToggleModule,
-      MatCardModule,
-      MatExpansionModule,
-      MatFormFieldModule,
-      MatIconModule,
-      MatInputModule,
-      MatMenuModule,
-      MatOptionModule,
-      MatPaginatorModule,
-      MatSelectModule,
-      MatSidenavModule,
-      MatSortModule,
-      MatTableModule,
-      MatTabsModule,
-      MatTooltipModule,
-      CrossEntitySearchComponent,
-      BulkSearchResultsSummaryComponent,
-      FacetsManagerComponent,
-      ProductTextSearchComponent
-    ]
+  selector: 'app-products-browse',
+  templateUrl: './products-browse.component.html',
+  styleUrls: ['./products-browse.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatCardModule,
+    MatExpansionModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatMenuModule,
+    MatOptionModule,
+    MatPaginatorModule,
+    MatSelectModule,
+    MatSidenavModule,
+    MatSortModule,
+    MatTableModule,
+    MatTabsModule,
+    MatTooltipModule,
+    CrossEntitySearchComponent,
+    BulkSearchResultsSummaryComponent,
+    FacetsManagerComponent,
+    ProductTextSearchComponent
+  ]
 })
 
 export class ProductsBrowseComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -500,29 +500,29 @@ export class ProductsBrowseComponent implements OnInit, AfterViewInit, OnDestroy
     if (sort.active) {
       // Get the index of the column being sorted from the displayedColumns array
       const orderIndex = this.displayedColumns.indexOf(sort.active).toString();
-      
+
       // Store the current sort direction (ascending or descending)
       this.ascDescDir = sort.direction;
-      
+
       // Iterate through predefined sort configurations to find matching sort criteria
       this.sortValues.forEach(sortValue => {
         // Verify that the sort configuration has both column and direction defined
         if (sortValue.displayedColumns && sortValue.direction) {
           // Match the current column and direction with predefined sort values
           // to determine the appropriate sort order value for the API/backend
-          if (this.displayedColumns[orderIndex] === sortValue.displayedColumns && 
-              this.ascDescDir === sortValue.direction) {
+          if (this.displayedColumns[orderIndex] === sortValue.displayedColumns &&
+            this.ascDescDir === sortValue.direction) {
             // Set the order value that will be used in the search/filter request
             this.order = sortValue.value;
           }
         }
       });
-      
+
       // Trigger a new search with the updated sort parameters
       // Search Applications
       this.searchProducts();
     }
-    
+
     // Exit the function (explicit return for clarity)
     return;
   }
@@ -864,7 +864,7 @@ export class ProductsBrowseComponent implements OnInit, AfterViewInit, OnDestroy
       if (subClassIndex > -1) {
         return "The Substance Type is " + this.generalService.substanceClassArray[subClassIndex].longDisplay;
       }
-    } 
+    }
     return "";
   }
 
@@ -1341,6 +1341,21 @@ export class ProductsBrowseComponent implements OnInit, AfterViewInit, OnDestroy
       // Using random number to create different value, so it will trigger change Detection for Input
       this.editSubEntitySearchHash = this.subEntitySearchHash + '_' + randomInteger;
     }
+  }
+
+  private escapeRegex(value: string): string {
+    return String(value ?? '').replace(/[.*+?^${}()|[\]\\"]/g, '\\$&');
+  }
+
+  getApplicationSearch(app: { applicationType?: string; applicationNumber?: string }): string {
+    const parts: string[] = [];
+    if (app?.applicationType) {
+      parts.push(`root_appType:"^${this.escapeRegex(app.applicationType)}$"`);
+    }
+    if (app?.applicationNumber) {
+      parts.push(`root_appNumber:"^${this.escapeRegex(app.applicationNumber)}$"`);
+    }
+    return parts.join(' AND ');
   }
 
 }

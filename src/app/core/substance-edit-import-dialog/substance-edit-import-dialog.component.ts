@@ -10,12 +10,12 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-    selector: 'app-substance-edit-import-dialog',
-    templateUrl: './substance-edit-import-dialog.component.html',
-    styleUrls: ['./substance-edit-import-dialog.component.scss'],
-    standalone: true,
-    imports: [CommonModule, MatDialogModule, MatDividerModule, MatTabsModule, FormsModule, MatButtonModule],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'app-substance-edit-import-dialog',
+  templateUrl: './substance-edit-import-dialog.component.html',
+  styleUrls: ['./substance-edit-import-dialog.component.scss'],
+  standalone: true,
+  imports: [CommonModule, MatDialogModule, MatDividerModule, MatTabsModule, FormsModule, MatButtonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SubstanceEditImportDialogComponent implements OnInit {
   public json: any;
@@ -39,8 +39,8 @@ export class SubstanceEditImportDialogComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
-    const incoming =this.configService.configData.isPfdaVersion;
-    if( typeof incoming === 'boolean') {
+    const incoming = this.configService.configData.isPfdaVersion;
+    if (typeof incoming === 'boolean') {
       this.urlImportEnabled = incoming;
     }
   }
@@ -86,30 +86,22 @@ export class SubstanceEditImportDialogComponent implements OnInit {
   }
 
   importSubstance() {
-    const checkbox = document.getElementById('replaceIdsCheckbox') as HTMLInputElement;
-    const replaceIds = checkbox != null && checkbox.checked;
     if (this.currentTab === 0) {
-      if (replaceIds) {
-        this.resetIds(JSON.parse(this.record));
-      } else {
-        this.message = '';
-        this.dialogRef.close(this.record);
-      }
+      // Nothing
+      this.dialogRef.close(this.record);
     } else if (this.currentTab === 1) {
-      const read = JSON.parse(this.pastedJSON);
-      if (!read['substanceClass']) {
+      try {
+        JSON.parse(this.pastedJSON);
+      } catch (_e) {
         this.message = 'Error: Invalid JSON format';
         this.loaded = false;
-      } else {
-        this.loaded = true;
-        if (replaceIds) {
-          this.resetIds(read);
-        } else {
-          this.record = this.pastedJSON;
-          this.message = '';
-          this.dialogRef.close(this.record);
-        }
+        return;
       }
+
+      this.loaded = true;
+      this.record = this.pastedJSON;
+      this.message = '';
+      this.dialogRef.close(this.record);
     } else if (this.currentTab === 2) {
       fetch(`/reverse-proxy?url=${this.pastedUrl}`).then(r => {
         if (r.status !== 200) {
@@ -123,13 +115,9 @@ export class SubstanceEditImportDialogComponent implements OnInit {
         } else {
           const json = r.text().then(data => {
             try {
-              const read = JSON.parse(data);
-              if (replaceIds) {
-                this.resetIds(read);
-              } else {
-                this.record = data;
-                this.dialogRef.close(this.record);
-              }
+              JSON.parse(data);
+              this.record = data;
+              this.dialogRef.close(this.record);
             } catch (_e) {
               this.message = 'Error: The URL does not point to a valid JSON file'
               this.cdr.markForCheck();
@@ -142,7 +130,6 @@ export class SubstanceEditImportDialogComponent implements OnInit {
       })
     }
   }
-
 
   checkLoaded() {
     this.loaded = true;

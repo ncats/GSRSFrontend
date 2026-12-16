@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, NavigationExtras } from '@angular/router';
 import { DomSanitizer, SafeUrl, SafeHtml } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, RouterLink } from '@angular/router';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { FormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -80,7 +80,8 @@ export interface JsonValidation {
     MatTableModule,
     MatFormFieldModule,
     MatInputModule,
-    NgxJsonViewerModule
+    NgxJsonViewerModule,
+    RouterLink
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -202,6 +203,21 @@ export class ImpuritiesCompareComponent implements OnInit, OnDestroy {
     return this.authService.hasPrivilege('Edit');
   }
 
+  ngOnInit(): void {
+    this.activatedRoute.queryParamMap.subscribe(params => {
+      const uspId = params.get('usp');
+      const epId = params.get('ep');
+
+      if (uspId && epId) {
+        this.isFileMode = false;
+        this.loadFromIds(uspId, epId);
+      } else {
+        this.isFileMode = true;
+      }
+    });
+  }
+
+  /*
   async ngOnInit() {
     this.loadingService.setLoading(true);
 
@@ -223,6 +239,7 @@ export class ImpuritiesCompareComponent implements OnInit, OnDestroy {
 
     this.loadingService.setLoading(false);
   }
+   */
 
   ngOnDestroy(): void {
     this.subscriptions.forEach(subscription => {
@@ -230,6 +247,35 @@ export class ImpuritiesCompareComponent implements OnInit, OnDestroy {
         subscription.unsubscribe();
       }
     });
+  }
+
+  private async loadFromIds(uspId: string, epId: string): Promise<void> {
+    this.loadingService.setLoading(true);
+    this.jsonCompareError = '';
+    try {
+      const [usp, ep] = await Promise.all([
+        this.getImpurities(uspId, 'USP'),
+        this.getImpurities(epId, 'EP'),
+      ]);
+
+      this.setJson('A', this.toPrettyText(usp), `USP ${uspId}`);
+      this.setJson('B', this.toPrettyText(ep), `EP ${epId}`);
+    } catch (err) {
+      console.error(err);
+      this.jsonCompareError = 'Failed to load impurities from the database.';
+    } finally {
+      this.loadingService.setLoading(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** DB result may be an object or already a JSON string. */
+  private toPrettyText(data: unknown): string {
+    if (typeof data === 'string') {
+      const pretty = this.prettyJson(data);
+      return pretty.valid ? pretty.text : data;
+    }
+    return JSON.stringify(data ?? null, null, 2);
   }
 
   // File upload handlers
@@ -334,6 +380,7 @@ export class ImpuritiesCompareComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  /*
   getImpurities(id: string, source: string): void {
     const getImpuritiesSubscribe = this.impuritiesService.getImpuritiesDetails(id).subscribe(response => {
       if (response) {
@@ -361,6 +408,49 @@ export class ImpuritiesCompareComponent implements OnInit, OnDestroy {
       this.handleSubstanceRetrivalError();
     });
     this.subscriptions.push(getImpuritiesSubscribe);
+  }
+  */
+
+  getImpurities(id: string, source: string): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+      const getImpuritiesSubscribe = this.impuritiesService
+        .getImpuritiesDetails(id)
+        .subscribe(
+          response => {
+            if (response) {
+              // Snapshot before getSubstanceDetailsbySubstanceUuid can modify the object
+              const snapshot = structuredClone(response);
+
+              this.impurities = response;
+              console.log('Get Impurities JSON: ' + JSON.stringify(this.impurities));
+
+              if (Object.keys(this.impurities).length > 0 && source) {
+                if (source === 'USP') {
+                  this.impuritiesUSP = response;
+                  if (this.impuritiesUSP.impuritiesSubstanceList?.length > 0) {
+                    this.getSubstanceDetailsbySubstanceUuid(this.impuritiesUSP);
+                  }
+                } else if (source === 'EP') {
+                  this.impuritiesEP = response;
+                  if (this.impuritiesEP.impuritiesSubstanceList?.length > 0) {
+                    this.getSubstanceDetailsbySubstanceUuid(this.impuritiesEP);
+                  }
+                }
+              }
+              resolve(snapshot);
+            } else {
+              resolve(null);   // empty response; toPrettyText will flag it
+            }
+            this.cdr.markForCheck();
+          },
+          error => {
+            this.handleSubstanceRetrivalError();
+            reject(error);
+          }
+        );
+
+      this.subscriptions.push(getImpuritiesSubscribe);
+    });
   }
 
   getSubstanceDetailsbySubstanceUuid(impurities: Impurities): void {
@@ -1027,4 +1117,18 @@ export class ImpuritiesCompareComponent implements OnInit, OnDestroy {
     });
   }
 
+  splitAdditionalReq(text?: string | null): string[] {
+    if (!text?.trim()) return [];
+    return text.split(/;\s*(?=USP\s)/).map(s => s.trim()).filter(Boolean);
+  }
+
+  private setJson(side: 'A' | 'B', text: string, name = ''): void {
+    if (side === 'A') {
+      this.jsonTextA = text;
+      this.jsonNameA = name;
+    } else {
+      this.jsonTextB = text;
+      this.jsonNameB = name;
+    }
+  }
 }
