@@ -52,7 +52,7 @@ import { BulkSearchService } from "@gsrs-core/bulk-search/service/bulk-search.se
 import { UserQueryListDialogComponent } from "@gsrs-core/bulk-search/user-query-list-dialog/user-query-list-dialog.component";
 import { PfdaToolbarComponent } from "./pfda-toolbar/pfda-toolbar.component";
 import { NavMenuComponent } from "./nav-menu/nav-menu.component";
-import { buildMailToHref, pruneNavItems } from "../config/nav-items.utils";
+import { buildMailToHref, filterByLoadedComponents } from "../config/nav-items.utils";
 
 @Component({
   selector: "app-base",
@@ -254,11 +254,10 @@ export class BaseComponent implements OnInit, OnDestroy {
         this.versionTooltipMessage = `V${this.version}`;
         this.versionTooltipMessage += ` built on ${moment(new Date(buildInfo.buildTime)).utc().format("ddd MMM D YYYY HH:mm:ss z")}`;
       });
-    if (this.loadedComponents) {
-      this.navItems = pruneNavItems(this.navItems, (item) => !item.component || !!this.loadedComponents[item.component]);
-      // pfda toolbar reads the filtered list from configData.
-      this.configService.configData.navItems = this.navItems;
-    }
+    // Uses the raw config flags: this.loadedComponents is nulled above to hide Browse Other, which must not skip this filter.
+    this.navItems = filterByLoadedComponents(this.navItems, this.configService.configData.loadedComponents);
+    // pfda toolbar reads the filtered list from configData.
+    this.configService.configData.navItems = this.navItems;
     this.navItems.forEach((item) => {
       if (item.display === "Search") {
         this.searchNav = item.children;
