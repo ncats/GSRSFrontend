@@ -273,8 +273,8 @@ export class ImpuritiesService extends BaseHttpService {
      // Remove the last slash from the url
     let urlWithoutLastSlash = this.apiBaseUrlWithEntityContext.replace(/\/$/, '');
 
-    // This is working.  /api/v1/impurities/(id)
-    const url = urlWithoutLastSlash + '(' + `${id}` + ')';
+    // This is working.  /api/v1/impurities/(id)   NOTE: ADDING SLASH AT THE END OF THE URL TO GET IMPURITIES RECORD
+    const url = urlWithoutLastSlash + '(' + `${id}` + ')' + '/';
 
     return this.http.get<Impurities>(url)
       .pipe(
