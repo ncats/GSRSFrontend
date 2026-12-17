@@ -157,7 +157,10 @@ export interface NavItem {
     kind?: string;
     path?: string;
     externalPath?: string;
+    href?: string;
     mailToPath?: string;
+    // Named click action handled by the host menu, e.g. 'import-substance'.
+    action?: string;
     queryParams?: any;
     order?: number;
     children?: Array<NavItem>;

@@ -4,6 +4,7 @@ import { lastValueFrom } from 'rxjs';
 import { Config } from './config.model';
 import { Environment } from '../../../environments/environment.model';
 import { navItems } from './nav-items.constant';
+import { mergeNavItems } from './nav-items.utils';
 
 @Injectable({
     providedIn: 'root'
@@ -68,26 +69,7 @@ export class ConfigService {
 
                 let navItemsCopy = navItems.slice();
                 if (config.navItems && config.navItems.length) {
-                    const filteredNavItems = config.navItems.filter(navItem => {
-                        if (navItem.children != null && navItem.children.length > 0) {
-                            let isNotExisting = true;
-                            for (let i = 0; i < navItemsCopy.length; i++) {
-                                if (navItemsCopy[i].display === navItem.display && navItemsCopy[i].children != null) {
-                                    navItemsCopy[i].children = navItemsCopy[i].children.concat(navItem.children);
-                                    // eslint-disable-next-line arrow-body-style
-                                    navItemsCopy[i].children.sort((a, b) => {
-                                        return a.order - b.order;
-                                    });
-                                    isNotExisting = false;
-                                    break;
-                                }
-                            }
-                            return isNotExisting;
-                        } else {
-                            return true;
-                        }
-                    });
-                    navItemsCopy = navItemsCopy.concat(filteredNavItems);
+                    navItemsCopy = mergeNavItems(navItemsCopy, config.navItems);
                     navItemsCopy.sort((a, b) => {
                         return a.order - b.order;
                     });

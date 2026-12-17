@@ -1,0 +1,18 @@
+<mat-menu #menu="matMenu" [class]="menuClass()" (closed)="closed.emit()">
+  @for (item of items(); track item) {
+    @if (item.children?.length) {
+      <button mat-menu-item [matMenuTriggerFor]="submenu.menu()">{{ item.display }}</button>
+      <app-nav-menu #submenu [items]="item.children" (action)="action.emit($event)" />
+    } @else if (item.action) {
+      <button mat-menu-item (click)="action.emit(item.action)">{{ item.display }}</button>
+    } @else if (item.path) {
+      <a mat-menu-item [routerLink]="['/' + item.path]" [queryParams]="item.queryParams || {}">{{ item.display }}</a>
+    } @else if (item.externalPath) {
+      <a mat-menu-item [href]="item.externalPath" target="_blank">{{ item.display }}</a>
+    } @else if (item.href) {
+      <a mat-menu-item [href]="item.href">{{ item.display }}</a>
+    } @else if (item.mailToPath) {
+      <a mat-menu-item [href]="mailToHref(item)">{{ item.display }}</a>
+    }
+  }
+</mat-menu>

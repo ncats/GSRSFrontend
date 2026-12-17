@@ -12,13 +12,15 @@ import { SubstanceTextSearchService } from '@gsrs-core/substance-text-search/sub
 import { concatMap, Subscription } from 'rxjs';
 import { NavItem } from '@gsrs-core/config';
 import { SubstanceTextSearchComponent } from '@gsrs-core/substance-text-search/substance-text-search.component';
+import { NavMenuComponent } from '../nav-menu/nav-menu.component';
+import { pruneNavItems } from '../../config/nav-items.utils';
 
 @Component({
     selector: 'app-pfda-toolbar',
     templateUrl: './pfda-toolbar.component.html',
     styleUrls: ['./pfda-toolbar.component.scss'],
     standalone: true,
-    imports: [RouterModule, MatToolbarModule, MatDividerModule, MatIconModule, MatMenuModule, MatTooltipModule, SubstanceTextSearchComponent],
+    imports: [RouterModule, MatToolbarModule, MatDividerModule, MatIconModule, MatMenuModule, MatTooltipModule, SubstanceTextSearchComponent, NavMenuComponent],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PfdaToolbarComponent implements OnInit, OnDestroy {
@@ -73,7 +75,8 @@ export class PfdaToolbarComponent implements OnInit, OnDestroy {
     // Items for header menu "Register new substance"
     // Specified in file nav-items.constant.ts and additional substances may be specified in the config.json file
     const regNavItem = this.configService.configData.navItems.find((nI) => nI.display === 'Register');
-    this.registerItems = regNavItem === undefined || regNavItem.children === undefined ? [] : regNavItem.children;
+    // Action items such as Import Substance need the base toolbar's dialogs, so pfda shows links only.
+    this.registerItems = pruneNavItems(regNavItem?.children ?? [], (item) => !item.action);
   }
 
   ngOnDestroy(): void {

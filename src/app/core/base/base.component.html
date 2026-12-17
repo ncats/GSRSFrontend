@@ -63,50 +63,10 @@
                 </a>
               }
               @if (navItem.children && (navItem.display.toUpperCase()!=='REGISTER' || canRegister)) {
-                <a mat-menu-item [matMenuTriggerFor]="childrenMenu">
+                <a mat-menu-item [matMenuTriggerFor]="childrenMenu.menu()">
                   {{ navItem.display }}
                 </a>
-                <mat-menu
-                  #childrenMenu="matMenu"
-                  [overlapTrigger]="false"
-                  xPosition="after"
-                  >
-                  @for (childNavItem of navItem.children; track childNavItem) {
-                    @if (childNavItem.path) {
-                      <a
-                        mat-menu-item
-                        [routerLink]="['/' + childNavItem.path]"
-                        [queryParams]="childNavItem.params || {}"
-                        >
-                        {{ childNavItem.display }}
-                      </a>
-                    }
-                    @if (childNavItem.href) {
-                      <a
-                        mat-menu-item
-                        [href]="[childNavItem.href]"
-                        >
-                        {{ childNavItem.display }}
-                      </a>
-                    }
-                    @if (childNavItem.mailToPath) {
-                      <a
-                        mat-menu-item
-                        [href]="transformMailToPath(childNavItem)"
-                        >
-                        {{ childNavItem.display }}
-                      </a>
-                    }
-                  }
-                  @if (navItem.display === 'Register') {
-                    <a
-                      mat-menu-item
-                      (click)="importDialog()"
-                      >
-                      Import Substance
-                    </a>
-                  }
-                </mat-menu>
+                <app-nav-menu #childrenMenu [items]="navItem.children" (action)="onNavAction($event)" />
               }
             }
             @if (canConfigureSystem) {
@@ -234,7 +194,7 @@
         padding-top: 10px;
         padding-bottom: 10px;
       "
-              [matMenuTriggerFor]="reg"
+              [matMenuTriggerFor]="reg.menu()"
               (click)="increaseMenuZindex()"
               aria-label="main menu"
               >
@@ -261,28 +221,7 @@
           </button>
         </div>
         <div>
-          <mat-menu #reg="matMenu" (closed)="removeZindex()">
-            @for (navItem of registerNav; track navItem) {
-              @if (navItem.path) {
-                <a
-                  mat-menu-item
-                  [routerLink]="['/' + navItem.path]"
-                  >
-                  {{ navItem.display }}
-                </a>
-              }
-              @if (navItem.externalPath) {
-                <a
-                  mat-menu-item
-                  [href]="navItem.externalPath"
-                  target="_blank"
-                  >
-                  {{ navItem.display }}
-                </a>
-              }
-            }
-            <a mat-menu-item (click)="importDialog()"> Import Substance </a>
-          </mat-menu>
+          <app-nav-menu #reg [items]="registerNav" (action)="onNavAction($event)" (closed)="removeZindex()" />
         </div>
         <div>
           <mat-menu #search="matMenu" (closed)="removeZindex()">

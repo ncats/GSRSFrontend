@@ -49,6 +49,11 @@ export const navItems: Array<NavItem> = [
                 display: 'G1 Specified Substance',
                 path: 'substances/register/specifiedSubstanceG1',
                 order: 80
+            },
+            {
+                display: 'Import Substance',
+                action: 'import-substance',
+                order: 1000
             }
         ]
     }
