@@ -44,6 +44,15 @@ class SessionExpirationStub {}
 @Component({ selector: 'app-loading', template: '', standalone: true })
 class LoadingStub {}
 
+@Component({ selector: 'app-nav-menu', template: '', standalone: true })
+class NavMenuStub {
+  @Input() items: any;
+  @Input() menuClass: any;
+  @Output() action = new EventEmitter<string>();
+  @Output() closed = new EventEmitter<void>();
+  menu(): any { return undefined; }
+}
+
 @Component({ selector: 'app-substance-text-search', template: '', standalone: true })
 class SubstanceTextSearchStub {
   @Input() placeholder: any;
@@ -123,6 +132,7 @@ describe('BaseComponent', () => {
           RouterOutletStub,
           RouterLinkStub,
           PfdaToolbarStub,
+          NavMenuStub,
           SessionExpirationStub,
           LoadingStub,
           SubstanceTextSearchStub

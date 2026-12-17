@@ -48,10 +48,11 @@ import moment from "moment";
 import { SubstanceEditImportDialogComponent } from "@gsrs-core/substance-edit-import-dialog/substance-edit-import-dialog.component";
 import { WildcardService } from "@gsrs-core/utils/wildcard.service";
 import { SubstanceDraftsComponent } from "@gsrs-core/substance-form/substance-drafts/substance-drafts.component";
-import { sprintf } from "sprintf-js";
 import { BulkSearchService } from "@gsrs-core/bulk-search/service/bulk-search.service";
 import { UserQueryListDialogComponent } from "@gsrs-core/bulk-search/user-query-list-dialog/user-query-list-dialog.component";
 import { PfdaToolbarComponent } from "./pfda-toolbar/pfda-toolbar.component";
+import { NavMenuComponent } from "./nav-menu/nav-menu.component";
+import { buildMailToHref, pruneNavItems } from "../config/nav-items.utils";
 
 @Component({
   selector: "app-base",
@@ -70,6 +71,7 @@ import { PfdaToolbarComponent } from "./pfda-toolbar/pfda-toolbar.component";
     MatTooltipModule,
     LoadingModule,
     PfdaToolbarComponent,
+    NavMenuComponent,
     SessionExpirationComponent,
     SubstanceTextSearchComponent
   ],
@@ -252,32 +254,17 @@ export class BaseComponent implements OnInit, OnDestroy {
         this.versionTooltipMessage = `V${this.version}`;
         this.versionTooltipMessage += ` built on ${moment(new Date(buildInfo.buildTime)).utc().format("ddd MMM D YYYY HH:mm:ss z")}`;
       });
+    if (this.loadedComponents) {
+      this.navItems = pruneNavItems(this.navItems, (item) => !item.component || !!this.loadedComponents[item.component]);
+      // pfda toolbar reads the filtered list from configData.
+      this.configService.configData.navItems = this.navItems;
+    }
     this.navItems.forEach((item) => {
       if (item.display === "Search") {
         this.searchNav = item.children;
       }
     });
-    if (this.loadedComponents) {
-      for (let i = this.navItems.length - 1; i >= 0; i--) {
-        if (this.navItems[i].children) {
-          for (let j = this.navItems[i].children.length - 1; j >= 0; j--) {
-            if (this.navItems[i].children[j].component) {
-              if (
-                !this.loadedComponents[this.navItems[i].children[j].component]
-              ) {
-                this.navItems[i].children.splice(j, 1);
-              }
-            }
-          }
-        }
-        if (this.navItems[i].component) {
-          if (!this.loadedComponents[this.navItems[i].component]) {
-            this.navItems.splice(i, 1);
-          }
-        }
-      }
-    }
-    
+
     this.overlayContainer = this.overlayContainerService.getContainerElement();
 
     let urlPath = this.router.routerState.snapshot.url.split("?")[0];
@@ -443,25 +430,13 @@ export class BaseComponent implements OnInit, OnDestroy {
   }
 
   transformMailToPath(item: NavItem) {
-    if (item?.kind && item?.mailToPath) {
-      let subject = "";
-      let email = "";
-      if (item.kind === "contact-us") {
-        email = this.contactEmail;
-      }
-      if (item?.queryParams) {
-        if (item?.queryParams?.subject) {
-          subject = item.queryParams.subject;
-        }
-      }
-      const part1 = sprintf(item.mailToPath, email);
-      let part2 = "";
-      if (subject) {
-        part2 = "subject=" + subject;
-      }
-      return part1 + "?" + part2;
+    return buildMailToHref(item, this.contactEmail);
+  }
+
+  onNavAction(action: string): void {
+    if (action === "import-substance") {
+      this.importDialog();
     }
-    return "";
   }
 
   setClassicLinkPath(path: string): void {

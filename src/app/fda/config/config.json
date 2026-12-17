@@ -1340,10 +1340,16 @@
       "display": "Register",
       "children": [
         {
-          "component": "ssg2",
-          "display": "G2 Specified Substance",
-          "path": "substances-ssg2/register",
-          "order": 180
+          "display": "Substance",
+          "order": 10,
+          "children": [
+            {
+              "component": "ssg2",
+              "display": "G2 Specified Substance",
+              "path": "substances-ssg2/register",
+              "order": 180
+            }
+          ]
         },
         {
           "component": "ssg4m",
@@ -1366,56 +1372,76 @@
         {
           "component": "impurities",
           "display": "Impurities",
-          "path": "impurities/register",
-          "order": 220
-        },
-        {
-          "component": "impurities",
-          "display": "Impurities PDF Extractor",
-          "path": "impurities/import",
-          "order": 221
-        },
-        {
-          "component": "impurities",
-          "display": "Impurities Compare",
-          "path": "impurities/compare",
-          "order": 222
-        },
-        {
-          "component": "invitropharmacology",
-          "display": "In Vitro Pharmacology Assay",
-          "path": "invitro-pharm/assay/register",
-          "order": 230
-        },
-        {
-          "component": "invitropharmacology",
-          "display": "In Vitro Pharmacology Screening",
-          "path": "invitro-pharm/register",
-          "order": 240
+          "order": 220,
+          "children": [
+            {
+              "component": "impurities",
+              "display": "Register",
+              "path": "impurities/register",
+              "order": 10
+            },
+            {
+              "component": "impurities",
+              "display": "Compare",
+              "path": "impurities/compare",
+              "order": 20
+            },
+            {
+              "component": "impurities",
+              "display": "PDF Extractor",
+              "path": "impurities/import",
+              "order": 30
+            }
+          ]
         },
         {
           "component": "invitropharmacology",
-          "display": "In Vitro Pharmacology Summary",
-          "path": "invitro-pharm/summary/register",
-          "order": 250
+          "display": "In Vitro Pharmacology",
+          "order": 230,
+          "children": [
+            {
+              "component": "invitropharmacology",
+              "display": "Assay",
+              "path": "invitro-pharm/assay/register",
+              "order": 10
+            },
+            {
+              "component": "invitropharmacology",
+              "display": "Screening",
+              "path": "invitro-pharm/register",
+              "order": 20
+            },
+            {
+              "component": "invitropharmacology",
+              "display": "Summary",
+              "path": "invitro-pharm/summary/register",
+              "order": 30
+            },
+            {
+              "component": "invitropharmacology",
+              "display": "AssaySet Builder",
+              "path": "invitro-pharm/assaySetBuilder",
+              "order": 40
+            }
+          ]
         },
         {
-          "component": "invitropharmacology",
-          "display": "In Vitro Pharmacology AssaySet Builder",
-          "path": "invitro-pharm/assaySetBuilder",
-          "order": 260
-        },
-        {
-          "component": "invitropharmacology",
-          "display": "Import In Vitro Pharm Assay",
-          "path": "invitro-pharm/import/assay",
-          "order": 270
-        },
-        {
-          "component": "invitropharmacology",
-          "display": "Import In Vitro Pharm Screening",
-          "path": "invitro-pharm/import/screening",
-          "order": 280
+          "display": "Import",
+          "order": 1000,
+          "children": [
+            {
+              "component": "invitropharmacology",
+              "display": "In Vitro Pharm Assay",
+              "path": "invitro-pharm/import/assay",
+              "order": 20
+            },
+            {
+              "component": "invitropharmacology",
+              "display": "In Vitro Pharm Screening",
+              "path": "invitro-pharm/import/screening",
+              "order": 30
+            }
+          ]
         }
       ]
     },
