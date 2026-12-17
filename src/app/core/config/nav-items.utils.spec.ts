@@ -1,5 +1,5 @@
 import { NavItem } from './config.model';
-import { buildMailToHref, mergeNavItems, pruneNavItems } from './nav-items.utils';
+import { buildMailToHref, filterByLoadedComponents, mergeNavItems, pruneNavItems } from './nav-items.utils';
 
 describe('nav-items utils', () => {
 
@@ -82,6 +82,35 @@ describe('nav-items utils', () => {
       pruneNavItems(items, keep);
 
       expect(items[0].children.length).toBe(2);
+    });
+  });
+
+  describe('filterByLoadedComponents', () => {
+    const items: Array<NavItem> = [
+      { display: 'Register', children: [
+        { display: 'Substance', children: [{ display: 'Chemical', path: 'c' }, { display: 'G2', component: 'ssg2', path: 'g2' }] },
+        { display: 'Impurities', component: 'impurities', children: [{ display: 'Compare', component: 'impurities', path: 'ic' }] },
+        { display: 'Search', component: '', path: 's' }
+      ] }
+    ];
+
+    it('hides every module item when all modules are off', () => {
+      const result = filterByLoadedComponents(items, { impurities: false, ssg2: false, applications: false });
+
+      expect(result[0].children.map(i => i.display)).toEqual(['Substance', 'Search']);
+      expect(result[0].children[0].children.map(i => i.display)).toEqual(['Chemical']);
+    });
+
+    it('treats a module missing from the flags as off', () => {
+      const result = filterByLoadedComponents(items, { impurities: true });
+
+      expect(result[0].children.map(i => i.display)).toEqual(['Substance', 'Impurities', 'Search']);
+      expect(result[0].children[0].children.map(i => i.display)).toEqual(['Chemical']);
+    });
+
+    it('hides nothing when config has no loadedComponents', () => {
+      expect(filterByLoadedComponents(items, null)).toBe(items);
+      expect(filterByLoadedComponents(items, undefined)).toBe(items);
     });
   });
 

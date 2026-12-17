@@ -128,6 +128,7 @@ export interface LoadedComponents {
     clinicaltrials?: boolean;
     adverseevents?: boolean;
     impurities?: boolean;
+    ssg2?: boolean;
     ssg4m?: boolean;
     invitropharmacology?: boolean;
     userRegistration?: boolean;

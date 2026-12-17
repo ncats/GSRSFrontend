@@ -1,5 +1,5 @@
 import { sprintf } from 'sprintf-js';
-import { NavItem } from './config.model';
+import { LoadedComponents, NavItem } from './config.model';
 
 // Merges extra into base by display name at every level; neither input is mutated.
 export function mergeNavItems(base: Array<NavItem>, extra: Array<NavItem>): Array<NavItem> {
@@ -34,6 +34,15 @@ export function pruneNavItems(items: Array<NavItem>, keep: (item: NavItem) => bo
     }
     return result;
   }, [] as Array<NavItem>);
+}
+
+// Hides items whose module is off in config.json loadedComponents; no flags configured means nothing is hidden.
+export function filterByLoadedComponents(items: Array<NavItem>, loaded: LoadedComponents | null | undefined): Array<NavItem> {
+  if (!loaded) {
+    return items;
+  }
+  const flags = loaded as Record<string, boolean>;
+  return pruneNavItems(items, (item) => !item.component || !!flags[item.component]);
 }
 
 // Builds a mailto href for items with kind + mailToPath, e.g. the contact-us link.
