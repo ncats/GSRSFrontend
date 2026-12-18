@@ -2419,7 +2419,7 @@
         "lucenePath":"root_nucleicAcid_sugars_sugar",
         "description":"The sugar itself which is used. This is a short-hand code for a defined structural sugar fragment found within the GSRS controlled vocabulary.",
         "type":"string",
-        "cvDomain":null,
+        "cvDomain":"NUCLEIC_ACID_SUGAR",
         "priority":"x",
         "suggest":null
     },
@@ -4975,11 +4975,19 @@
         "priority":null,
         "suggest":null
     },
-    "Structural Modification Locationtype":{
+    "Structural Modification Location Type":{
         "lucenePath":"root_modifications_structuralModifications_locationType",
         "description":"The type of location specification for a residue modified in a structural modification. (e.g. \"site-specific\" or \"residue-specific\").",
         "type":"string",
         "cvDomain":"LOCATION_TYPE",
+        "priority":"x",
+        "suggest":null
+    },
+    "Structural Modification Molecular Fragment":{
+        "lucenePath":"root_modifications_structuralModifications_molecularFragment_refPname",
+        "description":"The structural modification molecular fragment",
+        "type":"string",
+        "cvDomain":null,
         "priority":"x",
         "suggest":null
     },

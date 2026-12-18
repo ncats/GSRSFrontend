@@ -225,7 +225,7 @@ export class ImpuritiesImportComponent implements OnInit, OnDestroy {
       data: arrayBuffer,
       useSystemFonts: true,
       disableFontFace: false,
-      cMapUrl: `${environment.baseHref || ''}assets/cmaps/`,
+      cMapUrl: `${environment.baseHref || ''}assets/js/cmaps/`,
       cMapPacked: true,
     }).promise;
 
